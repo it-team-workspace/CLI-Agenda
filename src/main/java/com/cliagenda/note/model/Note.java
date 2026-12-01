@@ -20,5 +20,27 @@ public class Note {
         this.updated_at = updated_at;
     }
 
+    public String getTitle() {
+        return title;
+    }
 
+    public String getDescription() {
+        return description;
+    }
+
+    public String getTag() {
+        return tag;
+    }
+
+    public boolean isIs_important() {
+        return is_important;
+    }
+
+    public LocalDateTime getCreated_at() {
+        return created_at;
+    }
+
+    public LocalDateTime getUpdated_at() {
+        return updated_at;
+    }
 }
