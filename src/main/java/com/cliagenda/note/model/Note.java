@@ -22,6 +22,10 @@ public class Note {
         this.updated_at = updated_at;
     }
 
+    public Integer getId() {
+        return id;
+    }
+
     public String getTitle() {
         return title;
     }
@@ -34,7 +38,7 @@ public class Note {
         return tag;
     }
 
-    public boolean is_important() {
+    public boolean isIs_important() {
         return is_important;
     }
 
@@ -44,6 +48,10 @@ public class Note {
 
     public LocalDateTime getUpdated_at() {
         return updated_at;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public void setTitle(String title) {
@@ -60,5 +68,9 @@ public class Note {
 
     public void setIs_important(boolean is_important) {
         this.is_important = is_important;
+    }
+
+    public void setUpdated_at(LocalDateTime updated_at) {
+        this.updated_at = updated_at;
     }
 }
