@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 public class Note {
 
+    private Integer id;
     private String title;
     private String description;
     private String tag;
@@ -11,7 +12,8 @@ public class Note {
     private LocalDateTime created_at;
     private LocalDateTime updated_at;
 
-    public Note(String title, String description, String tag, boolean is_important, LocalDateTime created_at, LocalDateTime updated_at) {
+    public Note(Integer id, String title, String description, String tag, boolean is_important, LocalDateTime created_at, LocalDateTime updated_at) {
+        this.id = id;
         this.title = title;
         this.description = description;
         this.tag = tag;
@@ -32,7 +34,7 @@ public class Note {
         return tag;
     }
 
-    public boolean isIs_important() {
+    public boolean is_important() {
         return is_important;
     }
 
@@ -43,4 +45,6 @@ public class Note {
     public LocalDateTime getUpdated_at() {
         return updated_at;
     }
+
+
 }
