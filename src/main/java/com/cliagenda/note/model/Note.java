@@ -9,7 +9,7 @@ public class Note {
     private String description;
     private String tag;
     private boolean is_important;
-    private LocalDateTime created_at;
+    private final LocalDateTime created_at;
     private LocalDateTime updated_at;
 
     public Note(Integer id, String title, String description, String tag, boolean is_important, LocalDateTime created_at, LocalDateTime updated_at) {
@@ -46,5 +46,19 @@ public class Note {
         return updated_at;
     }
 
+    public void setTitle(String title) {
+        this.title = title;
+    }
 
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setTag(String tag) {
+        this.tag = tag;
+    }
+
+    public void setIs_important(boolean is_important) {
+        this.is_important = is_important;
+    }
 }
