@@ -9,20 +9,19 @@ public class Note {
     private String tittle;
     private String description;
     private String tag;
-    private boolean is_important;
-    private LocalDateTime created_at;
-    private LocalDateTime updated_at;
+    private boolean isImportant;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
-    private Note(Integer id, String tittle, String description, String tag, boolean is_important) {
-        this.id = id;
+    private Note(String tittle, String description, String tag, boolean isImportant) {
         this.tittle = tittle;
         this.description = description;
         this.tag = tag;
-        this.is_important = is_important;
+        this.isImportant = isImportant;
     }
 
-    public static Note createNote(Integer id, String tittle, String description, String tag, boolean is_important, LocalDateTime created_at, LocalDateTime updated_at) {
-        return new Note(null, tittle, description, tag, is_important);
+    public static Note createNote(String tittle, String description, String tag, boolean is_important, LocalDateTime created_at, LocalDateTime updated_at) {
+        return new Note(tittle, description, tag, is_important);
     }
 
     public Integer getId() {
@@ -41,16 +40,16 @@ public class Note {
         return tag;
     }
 
-    public boolean is_important() {
-        return is_important;
+    public boolean getIsImportant() {
+        return isImportant;
     }
 
-    public LocalDateTime getCreated_at() {
-        return created_at;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public LocalDateTime getUpdated_at() {
-        return updated_at;
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 
     public void setTitle(String tittle) {
@@ -65,7 +64,7 @@ public class Note {
         this.tag = tag;
     }
 
-    public void setIs_important(boolean is_important) {
-        this.is_important = is_important;
+    public void setImportant(boolean important) {
+        this.isImportant = important;
     }
 }
