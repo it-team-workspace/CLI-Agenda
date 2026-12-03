@@ -6,29 +6,30 @@ import java.time.LocalDateTime;
 public class Note {
 
     private Integer id;
-    private String title;
+    private String tittle;
     private String description;
     private String tag;
-    private boolean is_important;
-    private final LocalDateTime created_at;
-    private LocalDateTime updated_at;
+    private boolean isImportant;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
-    public Note(Integer id, String title, String description, String tag, boolean is_important, LocalDateTime created_at, LocalDateTime updated_at) {
-        this.id = id;
-        this.title = title;
+    private Note(String tittle, String description, String tag, boolean isImportant) {
+        this.tittle = tittle;
         this.description = description;
         this.tag = tag;
-        this.is_important = is_important;
-        this.created_at = created_at;
-        this.updated_at = updated_at;
+        this.isImportant = isImportant;
+    }
+
+    public static Note createNote(String tittle, String description, String tag, boolean is_important, LocalDateTime created_at, LocalDateTime updated_at) {
+        return new Note(tittle, description, tag, is_important);
     }
 
     public Integer getId() {
         return id;
     }
 
-    public String getTitle() {
-        return title;
+    public String getTittle() {
+        return tittle;
     }
 
     public String getDescription() {
@@ -39,24 +40,20 @@ public class Note {
         return tag;
     }
 
-    public boolean is_important() {
-        return is_important;
+    public boolean getIsImportant() {
+        return isImportant;
     }
 
-    public LocalDateTime getCreated_at() {
-        return created_at;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public LocalDateTime getUpdated_at() {
-        return updated_at;
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
+    public void setTitle(String tittle) {
+        this.tittle = tittle;
     }
 
     public void setDescription(String description) {
@@ -67,11 +64,7 @@ public class Note {
         this.tag = tag;
     }
 
-    public void setIs_important(boolean is_important) {
-        this.is_important = is_important;
-    }
-
-    public void setUpdated_at(LocalDateTime updated_at) {
-        this.updated_at = updated_at;
+    public void setImportant(boolean important) {
+        this.isImportant = important;
     }
 }
