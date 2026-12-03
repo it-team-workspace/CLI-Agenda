@@ -1,3 +1,4 @@
+
 package com.cliagenda.note.model;
 
 import java.time.LocalDateTime;
@@ -38,7 +39,7 @@ public class Note {
         return tag;
     }
 
-    public boolean isIs_important() {
+    public boolean is_important() {
         return is_important;
     }
 
