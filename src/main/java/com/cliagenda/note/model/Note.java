@@ -1,3 +1,4 @@
+
 package com.cliagenda.note.model;
 
 import java.time.LocalDateTime;
@@ -20,6 +21,10 @@ public class Note {
         this.is_important = is_important;
         this.created_at = created_at;
         this.updated_at = updated_at;
+    }
+
+    public Integer getId() {
+        return id;
     }
 
     public String getTitle() {
@@ -46,6 +51,10 @@ public class Note {
         return updated_at;
     }
 
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
     public void setTitle(String title) {
         this.title = title;
     }
@@ -60,5 +69,9 @@ public class Note {
 
     public void setIs_important(boolean is_important) {
         this.is_important = is_important;
+    }
+
+    public void setUpdated_at(LocalDateTime updated_at) {
+        this.updated_at = updated_at;
     }
 }
