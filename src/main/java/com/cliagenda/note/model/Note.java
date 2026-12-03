@@ -6,29 +6,31 @@ import java.time.LocalDateTime;
 public class Note {
 
     private Integer id;
-    private String title;
+    private String tittle;
     private String description;
     private String tag;
     private boolean is_important;
-    private final LocalDateTime created_at;
+    private LocalDateTime created_at;
     private LocalDateTime updated_at;
 
-    public Note(Integer id, String title, String description, String tag, boolean is_important, LocalDateTime created_at, LocalDateTime updated_at) {
+    private Note(Integer id, String tittle, String description, String tag, boolean is_important) {
         this.id = id;
-        this.title = title;
+        this.tittle = tittle;
         this.description = description;
         this.tag = tag;
         this.is_important = is_important;
-        this.created_at = created_at;
-        this.updated_at = updated_at;
+    }
+
+    public static Note createNote(Integer id, String tittle, String description, String tag, boolean is_important, LocalDateTime created_at, LocalDateTime updated_at) {
+        return new Note(null, tittle, description, tag, is_important);
     }
 
     public Integer getId() {
         return id;
     }
 
-    public String getTitle() {
-        return title;
+    public String getTittle() {
+        return tittle;
     }
 
     public String getDescription() {
@@ -51,12 +53,8 @@ public class Note {
         return updated_at;
     }
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
+    public void setTitle(String tittle) {
+        this.tittle = tittle;
     }
 
     public void setDescription(String description) {
@@ -69,9 +67,5 @@ public class Note {
 
     public void setIs_important(boolean is_important) {
         this.is_important = is_important;
-    }
-
-    public void setUpdated_at(LocalDateTime updated_at) {
-        this.updated_at = updated_at;
     }
 }
