@@ -1,4 +1,3 @@
-
 package com.cliagenda.note.model;
 
 import java.time.LocalDateTime;
@@ -6,30 +5,36 @@ import java.time.LocalDateTime;
 public class Note {
 
     private Integer id;
-    private String tittle;
+    private int idTask;
+    private String title;
     private String description;
     private String tag;
     private boolean isImportant;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    private Note(String tittle, String description, String tag, boolean isImportant) {
-        this.tittle = tittle;
+    private Note(int idTask, String title, String description, String tag, boolean isImportant) {
+        this.idTask = idTask;
+        this.title = title;
         this.description = description;
         this.tag = tag;
         this.isImportant = isImportant;
     }
 
-    public static Note createNote(String tittle, String description, String tag, boolean is_important, LocalDateTime created_at, LocalDateTime updated_at) {
-        return new Note(tittle, description, tag, is_important);
+    public static Note createNote(int idTask, String title, String description, String tag, boolean isImportant) {
+        return new Note(idTask, title, description, tag, isImportant);
     }
 
     public Integer getId() {
         return id;
     }
 
-    public String getTittle() {
-        return tittle;
+    public int getIdTask() {
+        return idTask;
+    }
+
+    public String getTitle() {
+        return title;
     }
 
     public String getDescription() {
@@ -52,8 +57,12 @@ public class Note {
         return updatedAt;
     }
 
-    public void setTitle(String tittle) {
-        this.tittle = tittle;
+    public void setIdTask(int idTask) {
+        this.idTask = idTask;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public void setDescription(String description) {
