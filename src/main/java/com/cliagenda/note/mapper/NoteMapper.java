@@ -11,15 +11,15 @@ public final class NoteMapper {
     private NoteMapper() { }
 
     public static Note toEntity(CreateNoteDto dto) {
-        return Note.createNote(dto.getIdTask(), dto.getTitle(), dto.getDescription(), dto.getTag(), dto.getIsImportant());
+        return Note.createNote(dto.idTask(), dto.title(), dto.description(), dto.tag(), dto.important());
     }
 
     public static void updateEntity(Note note, UpdateNoteDto dto) {
-        note.setIdTask(dto.getIdTask());
-        note.setTitle(dto.getTitle());
-        note.setDescription(dto.getDescription());
-        note.setTag(dto.getTag());
-        note.setImportant(dto.getIsImportant());
+        note.setIdTask(dto.idTask());
+        note.setTitle(dto.title());
+        note.setDescription(dto.description());
+        note.setTag(dto.tag());
+        note.setImportant(dto.important());
     }
 
     public static NoteDto toDto(Note note) {
