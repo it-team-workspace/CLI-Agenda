@@ -14,13 +14,12 @@ public class NoteRepository {
     public NoteRepository(DatabaseConnection database) {
         this.database = database;
     }
-
     public Note save(Note note) {
 
         try (Connection connection = database.getConnection();
-             PreparedStatement ps = connection.prepareStatement("INSERT INTO notes (id_task, title, description, tag, is_important) VALUES (?, ?, ?, ?, ?) RETURNING id_task, title, description, tag, isImportant")) {
+             PreparedStatement ps = connection.prepareStatement("INSERT INTO notes (id_task, title, description, tag, is_important) VALUES (?, ?, ?, ?, ?) RETURNING id_note, id_task, title, description, tag, is_important, created_at, updated_at")) {
 
-            ps.setInt(1, note.getIdTask());
+            setNullableInt(ps, 1, note.getIdTask());
             ps.setString(2, note.getTitle());
             ps.setString(3, note.getDescription());
             ps.setString(4, note.getTag());
