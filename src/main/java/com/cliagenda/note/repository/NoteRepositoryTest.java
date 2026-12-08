@@ -2,6 +2,7 @@ import com.cliagenda.common.config.DatabaseConnection;
 import com.cliagenda.note.model.Note;
 import com.cliagenda.note.repository.NoteRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 //  ESTO NO SE ENTREGA, ES PARA COMPROBAR LOS METODOS, ANTES DE HACER LOS TESTS CON MOCKITO.
@@ -21,7 +22,9 @@ public class NoteRepositoryTest {
                 true
         );
 
-        Optional<Note> savedNote = repository.findById(7);
+        List<Note> savedNote = repository.findAll();
+
+        System.out.println(savedNote);
 
         /*
         System.out.println("Nota guardada:");

@@ -18,8 +18,9 @@ public class NoteRepository {
             "VALUES (?, ?, ?, ?, ?) RETURNING" + COLUMNS;
 
     private static final String SELECT_BY_ID = "SELECT " + COLUMNS + " FROM notes WHERE id_note = ?";
-
     private static final String SELECT_ALL = "SELECT " + COLUMNS + " FROM notes";
+    private static final String UPDATE = "UPDATE notes SET id_task = ?, title = ?, description = ?, tag = ?";
+
 
     private final DatabaseConnection database;
 
@@ -69,7 +70,23 @@ public class NoteRepository {
 
             return toNoteList(rs);
         } catch (SQLException e) {
-            throw new DataAccessException("Error listing tasks", e);
+            throw new DataAccessException("Error listing notes", e);
+        }
+    }
+
+    public boolean update(Note note) {
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(UPDATE)) {
+
+            setNullableInt(ps, 1, note.getIdTask());
+            ps.setString(2, note.getTitle());
+            ps.setString(3, note.getDescription());
+            ps.setString(4, note.getTag());
+            ps.setBoolean(5, note.getIsImportant());
+
+            return ps.executeUpdate() == 1;
+        } catch (Exception e) {
+            throw new DataAccessException("Error updating note with id " + note.getId(), e);
         }
     }
 
@@ -95,4 +112,4 @@ public class NoteRepository {
             ps.setInt(index, value);
         }
     }
-}
+
