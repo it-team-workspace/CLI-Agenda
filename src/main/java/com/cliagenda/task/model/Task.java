@@ -4,6 +4,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class Task {
+    private static final int MAX_TITLE_LENGTH = 100;
+    private static final int MAX_DESCRIPTION_LENGTH = 1000;
+
     private final Integer id;
     private Integer idEvent;
     private String title;
@@ -18,9 +21,9 @@ public class Task {
                  LocalDate dueDate, LocalDateTime completedAt,
                  LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
-        this.idEvent = idEvent;
-        this.title = title;
-        this.description = description;
+        this.idEvent = validateIdEvent(idEvent);
+        this.title = validateTitle(title);
+        this.description = validateDescription(description);
         this.priority = (priority != null) ? priority : Priority.NONE;
         this.dueDate = dueDate;
         this.completedAt = completedAt;
@@ -53,19 +56,85 @@ public class Task {
         return this.completedAt != null;
     }
 
-    public Integer getId() { return id; }
-    public Integer getIdEvent() { return idEvent; }
-    public String getTitle() { return title; }
-    public String getDescription() { return description; }
-    public Priority getPriority() { return priority; }
-    public LocalDate getDueDate() { return dueDate; }
-    public LocalDateTime getCompletedAt() { return completedAt; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public Integer getId() {
+        return id;
+    }
 
-    public void setIdEvent(Integer idEvent) { this.idEvent = idEvent; }
-    public void setTitle(String title) { this.title = title; }
-    public void setDescription(String description) { this.description = description; }
-    public void setPriority(Priority priority) { this.priority = (priority != null) ? priority : Priority.NONE; }
-    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
+    public Integer getIdEvent() {
+        return idEvent;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public LocalDateTime getCompletedAt() {
+        return completedAt;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setIdEvent(Integer idEvent) {
+        this.idEvent = validateIdEvent(idEvent);
+    }
+
+    public void setTitle(String title) {
+        this.title = validateTitle(title);
+    }
+
+    public void setDescription(String description) {
+        this.description = validateDescription(description);
+    }
+
+    public void setPriority(Priority priority) {
+        this.priority = (priority != null) ? priority : Priority.NONE;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    private static Integer validateIdEvent(Integer idEvent) {
+        if (idEvent != null && idEvent <= 0) {
+            throw new IllegalArgumentException("Event id must be a positive number");
+        }
+        return idEvent;
+    }
+
+    private static String validateTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title cannot be empty");
+        }
+        String stripped = title.strip();
+        if (stripped.length() > MAX_TITLE_LENGTH) {
+            throw new IllegalArgumentException("Title cannot exceed " + MAX_TITLE_LENGTH + " characters");
+        }
+        return stripped;
+    }
+
+    private static String validateDescription(String description) {
+        if (description != null && description.length() > MAX_DESCRIPTION_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Description cannot exceed " + MAX_DESCRIPTION_LENGTH + " characters");
+        }
+        return description;
+    }
 }
