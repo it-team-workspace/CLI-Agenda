@@ -3,11 +3,19 @@ package com.cliagenda.note.repository;
 import com.cliagenda.common.config.DatabaseConnection;
 import com.cliagenda.common.exception.DataAccessException;
 import com.cliagenda.note.model.Note;
+import com.cliagenda.task.model.Task;
 
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 public class NoteRepository {
+
+    private static final String COLUMNS = "id_note, id_task, title, description, tag, is_important, created_at, updated_at";
+    private static final String INSERT = "INSERT INTO notes (id_task, title, description, tag, is_important) " +
+            "VALUES (?, ?, ?, ?, ?) RETURNING" + COLUMNS;
+
+    private static final String SELECT_BY_ID = "SELECT " + COLUMNS + "FROM notes WHERE id_note = ?";
 
     private final DatabaseConnection database;
 
@@ -17,7 +25,7 @@ public class NoteRepository {
     public Note save(Note note) {
 
         try (Connection connection = database.getConnection();
-             PreparedStatement ps = connection.prepareStatement("INSERT INTO notes (id_task, title, description, tag, is_important) VALUES (?, ?, ?, ?, ?) RETURNING id_note, id_task, title, description, tag, is_important, created_at, updated_at")) {
+             PreparedStatement ps = connection.prepareStatement(INSERT)) {
 
             setNullableInt(ps, 1, note.getIdTask());
             ps.setString(2, note.getTitle());
@@ -34,6 +42,19 @@ public class NoteRepository {
         }
         catch (SQLException e) {
             throw new DataAccessException("Error saving note", e);
+        }
+    }
+
+    public Optional<Note> findById(int id) {
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(SELECT_BY_ID)) {
+
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(toNote(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Error finding note with id " + id, e);
         }
     }
 

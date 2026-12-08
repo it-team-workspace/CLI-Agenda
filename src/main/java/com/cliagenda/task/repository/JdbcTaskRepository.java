@@ -61,7 +61,6 @@ public class JdbcTaskRepository implements TaskRepository {
                 if (!rs.next()) {
                     throw new DataAccessException("Insert returned no row for task: " + task.getTitle(), null);
                 }
-
                 return toTask(rs);
             }
         } catch (SQLException e) {
