@@ -1,28 +1,34 @@
 package com.cliagenda.note.model;
-
 import java.time.LocalDateTime;
 
 public class Note {
 
-    private Integer id;
+    private final Integer id;
     private int idTask;
     private String title;
     private String description;
     private String tag;
     private boolean isImportant;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private final LocalDateTime createdAt;
+    private final LocalDateTime updatedAt;
 
-    private Note(int idTask, String title, String description, String tag, boolean isImportant) {
+    private Note(Integer id, int idTask, String title, String description, String tag, boolean isImportant, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this.id = id;
         this.idTask = idTask;
         this.title = title;
         this.description = description;
         this.tag = tag;
         this.isImportant = isImportant;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
 
-    public static Note createNote(int idTask, String title, String description, String tag, boolean isImportant) {
-        return new Note(idTask, title, description, tag, isImportant);
+    public static Note createNote(Integer id, int idTask, String title, String description, String tag, boolean isImportant, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        return new Note(id, idTask, title, description, tag, isImportant, null, null);
+    }
+
+    public static Note createFromDatabase(Integer id, int idTask, String title, String description, String tag, boolean isImportant, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        return new Note(id, idTask, title, description, tag, isImportant, createdAt,  updatedAt);
     }
 
     public Integer getId() {

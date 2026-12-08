@@ -21,8 +21,8 @@ public class DatabaseConnection {
     }
 
     public static DatabaseConnection getInstance() {
-        if (instance == null) instance = new DatabaseConnection();
-
+        if (instance == null)
+            instance = new DatabaseConnection();
         return instance;
     }
 
@@ -38,18 +38,17 @@ public class DatabaseConnection {
         } catch (IOException e) {
             throw new IllegalStateException("Could not read database.properties", e);
         }
-
         return props;
     }
 
     private String getSetting(String envVar, Properties props, String key) {
         String value = System.getenv(envVar);
 
-        if (value == null || value.isBlank()) value = props.getProperty(key);
+        if (value == null || value.isBlank())
+            value = props.getProperty(key);
         if (value == null || value.isBlank()) {
             throw new IllegalStateException("Missing database setting: " + envVar + " or " + key);
         }
-
         return value;
     }
 }
