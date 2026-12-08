@@ -30,8 +30,11 @@ public class NoteRepository {
                 if (!rs.next()) {
                     throw new DataAccessException("Insert returned no row for note: " + note.getTitle(), null);
                 }
-
+                return toNote(rs);
             }
+        }
+        catch (SQLException e) {
+            throw new DataAccessException("Error saving note", e);
         }
     }
 
