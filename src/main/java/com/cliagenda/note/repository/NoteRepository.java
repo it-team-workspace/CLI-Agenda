@@ -62,6 +62,17 @@ public class NoteRepository {
         }
     }
 
+    public List<Note> findAll() {
+        try (Connection conn = database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SELECT_ALL);
+             ResultSet rs = ps.executeQuery()) {
+
+            return toNoteList(rs);
+        } catch (SQLException e) {
+            throw new DataAccessException("Error listing tasks", e);
+        }
+    }
+
     private Note toNote(ResultSet rs) throws SQLException {
         return Note.createFromDatabase(rs.getInt("id_note"), rs.getObject("id_task", Integer.class), rs.getString("title"),
                 rs.getString("description"), rs.getString("tag"), rs.getBoolean("is_important"),
@@ -74,7 +85,6 @@ public class NoteRepository {
         while (rs.next()) {
             notes.add(toNote(rs));
         }
-
         return notes;
     }
 
