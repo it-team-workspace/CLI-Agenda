@@ -20,7 +20,7 @@ public class NoteRepository {
     private static final String SELECT_BY_ID = "SELECT " + COLUMNS + " FROM notes WHERE id_note = ?";
     private static final String SELECT_ALL = "SELECT " + COLUMNS + " FROM notes";
     private static final String UPDATE = "UPDATE notes SET id_task = ?, title = ?, description = ?, tag = ?";
-
+    private static final String DELETE = "DELETE FROM notes WHERE id_note = ?";
 
     private final DatabaseConnection database;
 
@@ -89,6 +89,18 @@ public class NoteRepository {
             throw new DataAccessException("Error updating note with id " + note.getId(), e);
         }
     }
+
+    public boolean delete(int id){
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(DELETE)) {
+
+            ps.setInt(1, id);
+            return ps.executeUpdate() == 1;
+        } catch (Exception e) {
+            throw new DataAccessException("Error deleting note with id " + id, e);
+        }
+    }
+}
 
     private Note toNote(ResultSet rs) throws SQLException {
         return Note.createFromDatabase(rs.getInt("id_note"), rs.getObject("id_task", Integer.class), rs.getString("title"),
