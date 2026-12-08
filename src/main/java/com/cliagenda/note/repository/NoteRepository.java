@@ -18,7 +18,7 @@ public class NoteRepository {
     public Note save(Note note) {
 
         try (Connection connection = database.getConnection();
-             PreparedStatement ps = connection.prepareStatement("INSERT INTO notes (id_task, title, description, tag, isImportant) VALUES (?, ?, ?, ?, ?) RETURNING id_task, title, description, tag, isImportant")) {
+             PreparedStatement ps = connection.prepareStatement("INSERT INTO notes (id_task, title, description, tag, is_important) VALUES (?, ?, ?, ?, ?) RETURNING id_task, title, description, tag, isImportant")) {
 
             ps.setInt(1, note.getIdTask());
             ps.setString(2, note.getTitle());
@@ -43,5 +43,13 @@ public class NoteRepository {
                 rs.getString("description"), rs.getString("tag"), rs.getBoolean("is_important"),
                 rs.getObject("created_at", LocalDateTime.class), rs.getObject("updated_at", LocalDateTime.class));
 
+    }
+
+    private void setNullableInt(PreparedStatement ps, int index, Integer value) throws SQLException {
+        if (value == null) {
+            ps.setNull(index, Types.INTEGER);
+        } else {
+            ps.setInt(index, value);
+        }
     }
 }
