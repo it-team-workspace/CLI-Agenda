@@ -7,6 +7,8 @@ import com.cliagenda.task.model.Task;
 
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class NoteRepository {
@@ -15,7 +17,9 @@ public class NoteRepository {
     private static final String INSERT = "INSERT INTO notes (id_task, title, description, tag, is_important) " +
             "VALUES (?, ?, ?, ?, ?) RETURNING" + COLUMNS;
 
-    private static final String SELECT_BY_ID = "SELECT " + COLUMNS + "FROM notes WHERE id_note = ?";
+    private static final String SELECT_BY_ID = "SELECT " + COLUMNS + " FROM notes WHERE id_note = ?";
+
+    private static final String SELECT_ALL = "SELECT " + COLUMNS + " FROM notes";
 
     private final DatabaseConnection database;
 
@@ -63,6 +67,15 @@ public class NoteRepository {
                 rs.getString("description"), rs.getString("tag"), rs.getBoolean("is_important"),
                 rs.getObject("created_at", LocalDateTime.class), rs.getObject("updated_at", LocalDateTime.class));
 
+    }
+    private List<Note> toNoteList(ResultSet rs) throws SQLException {
+        List<Note> notes = new ArrayList<>();
+
+        while (rs.next()) {
+            notes.add(toNote(rs));
+        }
+
+        return notes;
     }
 
     private void setNullableInt(PreparedStatement ps, int index, Integer value) throws SQLException {
