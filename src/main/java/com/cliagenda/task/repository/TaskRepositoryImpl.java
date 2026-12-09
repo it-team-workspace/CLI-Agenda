@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class JdbcTaskRepository implements TaskRepository {
+public class TaskRepositoryImpl implements TaskRepository {
     private static final String COLUMNS =
             "id_task, id_event, title, description, priority, due_date, completed_at, created_at, updated_at";
 
@@ -38,11 +38,11 @@ public class JdbcTaskRepository implements TaskRepository {
 
     private final DatabaseConnection database;
 
-    public JdbcTaskRepository() {
+    public TaskRepositoryImpl() {
         this(DatabaseConnection.getInstance());
     }
 
-    public JdbcTaskRepository(DatabaseConnection database) {
+    public TaskRepositoryImpl(DatabaseConnection database) {
         this.database = database;
     }
 
