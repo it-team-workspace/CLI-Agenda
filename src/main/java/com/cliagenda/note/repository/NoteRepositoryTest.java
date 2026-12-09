@@ -1,9 +1,7 @@
+package com.cliagenda.note.repository;
+
 import com.cliagenda.common.config.DatabaseConnection;
 import com.cliagenda.note.model.Note;
-import com.cliagenda.note.repository.NoteRepository;
-
-import java.util.List;
-import java.util.Optional;
 
 //  ESTO NO SE ENTREGA, ES PARA COMPROBAR LOS METODOS, ANTES DE HACER LOS TESTS CON MOCKITO.
 
@@ -13,7 +11,7 @@ public class NoteRepositoryTest {
 
         DatabaseConnection database = DatabaseConnection.getInstance();
 
-        NoteRepository repository = new NoteRepository(database);
+        NoteRepositoryImpl repository = new NoteRepositoryImpl(database);
         Note note = Note.createNote(
                 2,
                 "Prueba JDBC",
@@ -22,7 +20,7 @@ public class NoteRepositoryTest {
                 true
         );
 
-        List<Note> savedNote = repository.findAll();
+        boolean savedNote = repository.delete(7);
 
         System.out.println(savedNote);
 
