@@ -1,12 +1,127 @@
 package com.cliagenda.note.repository;
 
 import com.cliagenda.common.config.DatabaseConnection;
+import com.cliagenda.common.exception.DataAccessException;
+import com.cliagenda.note.model.Note;
+import com.cliagenda.task.model.Task;
+
+import java.sql.*;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 public class NoteRepository {
 
+    private static final String COLUMNS = "id_note, id_task, title, description, tag, is_important, created_at, updated_at";
+    private static final String INSERT = "INSERT INTO notes (id_task, title, description, tag, is_important) " +
+            "VALUES (?, ?, ?, ?, ?) RETURNING" + COLUMNS;
+
+    private static final String SELECT_BY_ID = "SELECT " + COLUMNS + " FROM notes WHERE id_note = ?";
+    private static final String SELECT_ALL = "SELECT " + COLUMNS + " FROM notes";
+    private static final String UPDATE = "UPDATE notes SET id_task = ?, title = ?, description = ?, tag = ?";
+    private static final String DELETE = "DELETE FROM notes WHERE id_note = ?";
+
     private final DatabaseConnection database;
 
-    public NoteRepository (DatabaseConnection database){
+    public NoteRepository(DatabaseConnection database) {
         this.database = database;
     }
+    public Note save(Note note) {
+
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(INSERT)) {
+
+            setNullableInt(ps, 1, note.getIdTask());
+            ps.setString(2, note.getTitle());
+            ps.setString(3, note.getDescription());
+            ps.setString(4, note.getTag());
+            ps.setBoolean(5, note.getIsImportant());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new DataAccessException("Insert returned no row for note: " + note.getTitle(), null);
+                }
+                return toNote(rs);
+            }
+        }
+        catch (SQLException e) {
+            throw new DataAccessException("Error saving note", e);
+        }
+    }
+
+    public Optional<Note> findById(int id) {
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(SELECT_BY_ID)) {
+
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(toNote(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Error finding note with id " + id, e);
+        }
+    }
+
+    public List<Note> findAll() {
+        try (Connection conn = database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SELECT_ALL);
+             ResultSet rs = ps.executeQuery()) {
+
+            return toNoteList(rs);
+        } catch (SQLException e) {
+            throw new DataAccessException("Error listing notes", e);
+        }
+    }
+
+    public boolean update(Note note) {
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(UPDATE)) {
+
+            setNullableInt(ps, 1, note.getIdTask());
+            ps.setString(2, note.getTitle());
+            ps.setString(3, note.getDescription());
+            ps.setString(4, note.getTag());
+            ps.setBoolean(5, note.getIsImportant());
+
+            return ps.executeUpdate() == 1;
+        } catch (Exception e) {
+            throw new DataAccessException("Error updating note with id " + note.getId(), e);
+        }
+    }
+
+    public boolean delete(int id){
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(DELETE)) {
+
+            ps.setInt(1, id);
+            return ps.executeUpdate() == 1;
+        } catch (Exception e) {
+            throw new DataAccessException("Error deleting note with id " + id, e);
+        }
+    }
 }
+
+    private Note toNote(ResultSet rs) throws SQLException {
+        return Note.createFromDatabase(rs.getInt("id_note"), rs.getObject("id_task", Integer.class), rs.getString("title"),
+                rs.getString("description"), rs.getString("tag"), rs.getBoolean("is_important"),
+                rs.getObject("created_at", LocalDateTime.class), rs.getObject("updated_at", LocalDateTime.class));
+
+    }
+    private List<Note> toNoteList(ResultSet rs) throws SQLException {
+        List<Note> notes = new ArrayList<>();
+
+        while (rs.next()) {
+            notes.add(toNote(rs));
+        }
+        return notes;
+    }
+
+    private void setNullableInt(PreparedStatement ps, int index, Integer value) throws SQLException {
+        if (value == null) {
+            ps.setNull(index, Types.INTEGER);
+        } else {
+            ps.setInt(index, value);
+        }
+    }
+

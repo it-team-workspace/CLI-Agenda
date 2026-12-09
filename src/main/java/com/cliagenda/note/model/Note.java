@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 public class Note {
 
     private final Integer id;
-    private int idTask;
+    private Integer idTask;
     private String title;
     private String description;
     private String tag;
@@ -12,7 +12,7 @@ public class Note {
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
 
-    private Note(Integer id, int idTask, String title, String description, String tag, boolean isImportant, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    private Note(Integer id, Integer idTask, String title, String description, String tag, boolean isImportant, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.idTask = idTask;
         this.title = title;
@@ -23,11 +23,11 @@ public class Note {
         this.updatedAt = updatedAt;
     }
 
-    public static Note createNote(Integer id, int idTask, String title, String description, String tag, boolean isImportant, LocalDateTime createdAt, LocalDateTime updatedAt) {
-        return new Note(id, idTask, title, description, tag, isImportant, null, null);
+    public static Note createNote(Integer idTask, String title, String description, String tag, boolean isImportant) {
+        return new Note(null, idTask, title, description, tag, isImportant, null, null);
     }
 
-    public static Note createFromDatabase(Integer id, int idTask, String title, String description, String tag, boolean isImportant, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public static Note createFromDatabase(Integer id, Integer idTask, String title, String description, String tag, boolean isImportant, LocalDateTime createdAt, LocalDateTime updatedAt) {
         return new Note(id, idTask, title, description, tag, isImportant, createdAt,  updatedAt);
     }
 
@@ -35,7 +35,7 @@ public class Note {
         return id;
     }
 
-    public int getIdTask() {
+    public Integer getIdTask() {
         return idTask;
     }
 
