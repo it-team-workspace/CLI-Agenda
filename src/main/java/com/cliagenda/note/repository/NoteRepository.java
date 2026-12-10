@@ -1,9 +1,13 @@
+package com.cliagenda.note.repository;
+
 import com.cliagenda.note.model.Note;
+
 import java.util.List;
 import java.util.Optional;
 
 public interface NoteRepository {
-    Note save(Note Note);
+
+    Note save(Note note);
 
     Optional<Note> findById(int id);
 
