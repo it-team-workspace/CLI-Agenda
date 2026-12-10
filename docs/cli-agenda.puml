@@ -18,9 +18,10 @@ legend bottom left
       an event can have many tasks. A task without event has id_event = NULL.
     - Deleting an event deletes its tasks (ON DELETE CASCADE),
       and therefore the notes of those tasks.
-    - NOTES.id_task -> TASKS.id_task: every note belongs to one task;
-      a task can have many notes.
-    - Deleting a task deletes its notes (ON DELETE CASCADE).
+    - NOTES.id_task -> TASKS.id_task (optional): a note can belong to one task;
+      a task can have many notes. A note without task has id_task = NULL.
+    - Deleting a task deletes its notes (ON DELETE CASCADE);
+      notes without task are not affected.
     - Every title must contain at least one non-blank character.
     - EVENTS: event_type classifies the event (birthday, reminder,
       appointment); 'OTHER' is used when no type is given.
@@ -30,7 +31,7 @@ legend bottom left
       and cannot be earlier than the date of starts_at.
       If it is NULL on a repeating event, the event repeats forever.
     - EVENTS: notifications of upcoming events are calculated from
-      starts_at, recurrence and recurrence_interval (not stored).
+      starts_at and recurrence (not stored).
 endlegend
 
 ' ---------- ENUMS ----------
@@ -90,7 +91,7 @@ class TASKS {
 class NOTES {
     id_note : INT <<PK>> <<IDENTITY>>
     --
-    * id_task : INT <<FK>>
+    id_task : INT <<FK>>
     * title : VARCHAR
     description : VARCHAR
     tag : VARCHAR
@@ -100,10 +101,10 @@ class NOTES {
 }
 
 ' One event has many tasks; a task belongs to zero or one event.
-EVENTS "1" -right- "0..*" TASKS : has >
+EVENTS "0..1" -right- "0..*" TASKS : has >
 
-' One task has many notes; every note belongs to exactly one task.
-TASKS "1" -right- "0..*" NOTES : has >
+' One task has many notes; a note belongs to zero or one task.
+TASKS "0..1" -right- "0..*" NOTES : has >
 
 ' Enum types used by the columns.
 EVENT_TYPE <.. EVENTS
