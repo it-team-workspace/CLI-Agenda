@@ -100,7 +100,6 @@ public class NoteRepository {
             throw new DataAccessException("Error deleting note with id " + id, e);
         }
     }
-}
 
     private Note toNote(ResultSet rs) throws SQLException {
         return Note.createFromDatabase(rs.getInt("id_note"), rs.getObject("id_task", Integer.class), rs.getString("title"),
@@ -124,4 +123,4 @@ public class NoteRepository {
             ps.setInt(index, value);
         }
     }
-
+}
