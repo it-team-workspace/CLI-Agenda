@@ -16,18 +16,17 @@ The `Scanner` is created once by the main menu and passed to every feature menu 
 - Dates use the format `yyyy-MM-dd`.
 - `confirm` accepts `y`/`yes` or `n`/`no`.
 
-### Choosing from an enum
+### Choosing from a list
 
-`readOption`, `readOptionalOption` and `readOptionOrKeep` work with any enum. They receive the enum values and a function that returns the label shown for each one, for example:
+`readOption`, `readOptionalOption` and `readOptionOrKeep` receive an array with the text of each option. The options are listed numbered from 1, the user types the number, and the method returns the position of the chosen option in the array (starting at 0). For example, with an enum:
 
 ```java
-reader.readOption("Priority", Priority.values(), Priority::getLabel);
+int index = reader.readOption("Priority", labels);
+Priority priority = Priority.values()[index];
 ```
 
-The options are listed numbered from 1, and the user can choose one by its number, its constant name or its label (case-insensitive).
-
-- `readOptionalOption` returns `null` when the user presses Enter.
-- `readOptionOrKeep` keeps the current value when the user presses Enter.
+- `readOptionalOption` returns `-1` when the user presses Enter.
+- `readOptionOrKeep` receives the position of the current option and returns it when the user presses Enter.
 
 ### Updating values
 
