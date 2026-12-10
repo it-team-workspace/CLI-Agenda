@@ -2,6 +2,7 @@ package com.cliagenda.task.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class Task {
     private static final int MAX_TITLE_LENGTH = 100;
@@ -33,7 +34,8 @@ public class Task {
 
     public static Task createTask(Integer idEvent, String title, String description,
                                   Priority priority, LocalDate dueDate) {
-        return new Task(null, idEvent, title, description, priority, dueDate, null, null, null);
+        return new Task(null, idEvent, title, description, priority,
+                validateDueDate(dueDate), null, null, null);
     }
 
     public static Task fromDatabase(Integer id, Integer idEvent, String title, String description,
@@ -109,6 +111,9 @@ public class Task {
     }
 
     public void setDueDate(LocalDate dueDate) {
+        if (!Objects.equals(this.dueDate, dueDate)) {
+            validateDueDate(dueDate);
+        }
         this.dueDate = dueDate;
     }
 
@@ -136,5 +141,12 @@ public class Task {
                     "Description cannot exceed " + MAX_DESCRIPTION_LENGTH + " characters");
         }
         return description;
+    }
+
+    private static LocalDate validateDueDate(LocalDate dueDate) {
+        if (dueDate != null && dueDate.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Due date cannot be earlier than today");
+        }
+        return dueDate;
     }
 }

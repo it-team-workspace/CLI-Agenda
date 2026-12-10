@@ -1,8 +1,4 @@
-package com.cliagenda.note.repository;
-
 import com.cliagenda.note.model.Note;
-import com.cliagenda.task.model.Task;
-
 import java.util.List;
 import java.util.Optional;
 

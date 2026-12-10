@@ -4,9 +4,11 @@ import com.cliagenda.task.dto.CreateTaskDto;
 import com.cliagenda.task.dto.TaskDto;
 import com.cliagenda.task.dto.UpdateTaskDto;
 import com.cliagenda.task.mapper.TaskMapper;
+import com.cliagenda.task.model.Priority;
 import com.cliagenda.task.model.Task;
 import com.cliagenda.task.repository.TaskRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -34,6 +36,45 @@ public class TaskService {
 
     public List<TaskDto> findByEventId(int idEvent) {
         return TaskMapper.toDtoList(taskRepository.findByEventId(idEvent));
+    }
+
+    public List<TaskDto> findCompleted() {
+        return TaskMapper.toDtoList(taskRepository.findCompleted());
+    }
+
+    public List<TaskDto> findPending() {
+        return TaskMapper.toDtoList(taskRepository.findPending());
+    }
+
+    public List<TaskDto> findByTitle(String text) {
+        if (text == null || text.isBlank()) {
+            throw new IllegalArgumentException("Search text cannot be empty");
+        }
+
+        return TaskMapper.toDtoList(taskRepository.findByTitle(text.strip()));
+    }
+
+    public List<TaskDto> findByPriority(Priority priority) {
+        if (priority == null) {
+            throw new IllegalArgumentException("Priority is required");
+        }
+
+        return TaskMapper.toDtoList(taskRepository.findByPriority(priority));
+    }
+
+    public List<TaskDto> findByDueDateBetween(LocalDate from, LocalDate to) {
+        if (from == null || to == null) {
+            throw new IllegalArgumentException("Both dates are required");
+        }
+        if (from.isAfter(to)) {
+            throw new IllegalArgumentException("Start date cannot be after end date");
+        }
+
+        return TaskMapper.toDtoList(taskRepository.findByDueDateBetween(from, to));
+    }
+
+    public List<TaskDto> findOverdue() {
+        return TaskMapper.toDtoList(taskRepository.findOverdue(LocalDate.now()));
     }
 
     public TaskDto update(UpdateTaskDto dto) {
@@ -65,6 +106,10 @@ public class TaskService {
         if (!taskRepository.deleteById(id)) {
             throw new NoSuchElementException("Task " + id + " does not exist");
         }
+    }
+
+    public int deleteCompleted() {
+        return taskRepository.deleteCompleted();
     }
 
     private Task getTaskOrThrow(int id) {

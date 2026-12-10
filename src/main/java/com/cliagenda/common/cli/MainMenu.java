@@ -1,0 +1,55 @@
+package com.cliagenda.common.cli;
+
+import com.cliagenda.task.cli.TaskMenu;
+import com.cliagenda.task.repository.TaskRepositoryImpl;
+import com.cliagenda.task.service.TaskService;
+
+import java.util.Scanner;
+
+// TODO: temporary main menu. Wire NoteMenu and EventMenu once those modules are finished.
+public class MainMenu {
+    private static final String MENU = """
+
+            ======== CLI AGENDA ========
+             1. Events
+             2. Tasks
+             3. Notes
+             0. Exit
+            ============================""";
+
+    private final Scanner scanner;
+    private final ConsoleReader reader;
+
+    public MainMenu(Scanner scanner) {
+        this.scanner = scanner;
+        this.reader = new ConsoleReader(scanner);
+    }
+
+    public void run() {
+        boolean running = true;
+        while (running) {
+            System.out.println(MENU);
+            int option = reader.readInt("Choose an option");
+            running = handle(option);
+        }
+        System.out.println("Goodbye!");
+    }
+
+    private boolean handle(int option) {
+        switch (option) {
+            case 1 -> System.out.println("Events menu is not available yet.");
+            case 2 -> openTasks();
+            case 3 -> System.out.println("Notes menu is not available yet.");
+            case 0 -> {
+                return false;
+            }
+            default -> System.out.println("Unknown option, try again.");
+        }
+        return true;
+    }
+
+    private void openTasks() {
+        TaskService taskService = new TaskService(new TaskRepositoryImpl());
+        new TaskMenu(taskService, scanner).run();
+    }
+}

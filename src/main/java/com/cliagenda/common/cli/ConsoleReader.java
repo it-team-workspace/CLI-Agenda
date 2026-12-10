@@ -1,0 +1,265 @@
+package com.cliagenda.common.cli;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.Scanner;
+
+public final class ConsoleReader {
+    public static final String CLEAR_VALUE = "-";
+
+    private final Scanner scanner;
+
+    public ConsoleReader(Scanner scanner) {
+        this.scanner = scanner;
+    }
+
+    public int readInt(String prompt) {
+        while (true) {
+            String line = readLine(prompt);
+            Integer value = parseInt(line);
+            if (value != null) {
+                return value;
+            }
+
+            System.out.println("Please enter a whole number.");
+        }
+    }
+
+    public Integer readOptionalInt(String prompt) {
+        while (true) {
+            String line = readLine(prompt);
+            if (line.isEmpty()) {
+                return null;
+            }
+
+            Integer value = parseInt(line);
+            if (value != null) {
+                return value;
+            }
+
+            System.out.println("Please enter a whole number or press Enter to skip.");
+        }
+    }
+
+    public String readText(String prompt) {
+        while (true) {
+            String line = readLine(prompt);
+            if (!line.isEmpty()) {
+                return line;
+            }
+
+            System.out.println("This field cannot be empty.");
+        }
+    }
+
+    public String readOptionalText(String prompt) {
+        String line = readLine(prompt);
+        if (line.isEmpty()) {
+            return null;
+        }
+
+        return line;
+    }
+
+    public LocalDate readDate(String prompt) {
+        while (true) {
+            String line = readLine(prompt + " (yyyy-MM-dd)");
+            LocalDate date = parseDate(line);
+            if (date != null) {
+                return date;
+            }
+
+            System.out.println("Invalid date. Use the format yyyy-MM-dd.");
+        }
+    }
+
+    public LocalDate readOptionalDate(String prompt) {
+        while (true) {
+            String line = readLine(prompt + " (yyyy-MM-dd, Enter to skip)");
+            if (line.isEmpty()) {
+                return null;
+            }
+
+            LocalDate date = parseDate(line);
+            if (date != null) {
+                return date;
+            }
+
+            System.out.println("Invalid date. Use the format yyyy-MM-dd.");
+        }
+    }
+
+    public int readOption(String prompt, String[] options) {
+        printOptions(options);
+        while (true) {
+            String line = readLine(prompt);
+            int index = toOptionIndex(line, options);
+            if (index != -1) {
+                return index;
+            }
+
+            System.out.println("Invalid option. Enter a number from 1 to " + options.length + ".");
+        }
+    }
+
+    public int readOptionalOption(String prompt, String[] options) {
+        printOptions(options);
+        while (true) {
+            String line = readLine(prompt);
+            if (line.isEmpty()) {
+                return -1;
+            }
+
+            int index = toOptionIndex(line, options);
+            if (index != -1) {
+                return index;
+            }
+
+            System.out.println("Invalid option. Enter a number from 1 to " + options.length + ".");
+        }
+    }
+
+    public int readOptionOrKeep(String prompt, String[] options, int current) {
+        printOptions(options);
+        while (true) {
+            String line = readLine(prompt + " [" + options[current] + "]");
+            if (line.isEmpty()) {
+                return current;
+            }
+
+            int index = toOptionIndex(line, options);
+            if (index != -1) {
+                return index;
+            }
+
+            System.out.println("Invalid option. Enter a number from 1 to " + options.length + ".");
+        }
+    }
+
+    public String readTextOrKeep(String prompt, String current) {
+        String line = readLine(prompt + " [" + current + "]");
+        if (line.isEmpty()) {
+            return current;
+        }
+
+        return line;
+    }
+
+    public String readOptionalTextOrKeep(String prompt, String current) {
+        String line = readLine(prompt + " [" + show(current) + "]" + keepOrClearHint());
+        if (line.isEmpty()) {
+            return current;
+        }
+
+        if (line.equals(CLEAR_VALUE)) {
+            return null;
+        }
+
+        return line;
+    }
+
+    public Integer readOptionalIntOrKeep(String prompt, Integer current) {
+        while (true) {
+            String line = readLine(prompt + " [" + show(current) + "]" + keepOrClearHint());
+            if (line.isEmpty()) {
+                return current;
+            }
+
+            if (line.equals(CLEAR_VALUE)) {
+                return null;
+            }
+
+            Integer value = parseInt(line);
+            if (value != null) {
+                return value;
+            }
+
+            System.out.println("Invalid value, try again.");
+        }
+    }
+
+    public LocalDate readOptionalDateOrKeep(String prompt, LocalDate current) {
+        while (true) {
+            String line = readLine(prompt + " (yyyy-MM-dd) [" + show(current) + "]" + keepOrClearHint());
+            if (line.isEmpty()) {
+                return current;
+            }
+
+            if (line.equals(CLEAR_VALUE)) {
+                return null;
+            }
+
+            LocalDate date = parseDate(line);
+            if (date != null) {
+                return date;
+            }
+
+            System.out.println("Invalid value, try again.");
+        }
+    }
+
+    public boolean confirm(String prompt) {
+        while (true) {
+            String line = readLine(prompt + " (y/n)").toLowerCase();
+            if (line.equals("y") || line.equals("yes")) {
+                return true;
+            } else if (line.equals("n") || line.equals("no")) {
+                return false;
+            }
+
+            System.out.println("Please answer y or n.");
+        }
+    }
+
+    private String readLine(String prompt) {
+        System.out.print(prompt + ": ");
+        if (!scanner.hasNextLine()) {
+            throw new IllegalStateException("No more console input available");
+        }
+
+        return scanner.nextLine().strip();
+    }
+
+    private void printOptions(String[] options) {
+        for (int i = 0; i < options.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + options[i]);
+        }
+    }
+
+    private int toOptionIndex(String line, String[] options) {
+        Integer number = parseInt(line);
+        if (number == null || number < 1 || number > options.length) {
+            return -1;
+        }
+
+        return number - 1;
+    }
+
+    private String show(Object value) {
+        if (value == null) {
+            return "empty";
+        }
+
+        return value.toString();
+    }
+
+    private String keepOrClearHint() {
+        return " (Enter keeps, '" + CLEAR_VALUE + "' clears)";
+    }
+
+    private Integer parseInt(String text) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private LocalDate parseDate(String text) {
+        try {
+            return LocalDate.parse(text);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+}
