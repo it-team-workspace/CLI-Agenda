@@ -1,0 +1,114 @@
+@startuml
+
+title CLI-Agenda – Entity Relationship Diagram (notes, tasks and events)
+
+hide methods
+skinparam classAttributeIconSize 0
+
+legend bottom left
+    **Legend**
+    ~* = mandatory (NOT NULL)
+    <<PK>> = primary key
+    <<FK>> = foreign key
+    <<IDENTITY>> = auto-generated id (1, 2, 3...)
+    <<enum>> = only the listed values are allowed
+
+    **Rules**
+    - TASKS.id_event -> EVENTS.id_event (optional): a task can belong to one event;
+      an event can have many tasks. A task without event has id_event = NULL.
+    - Deleting an event deletes its tasks (ON DELETE CASCADE),
+      and therefore the notes of those tasks.
+    - NOTES.id_task -> TASKS.id_task (optional): a note can belong to one task;
+      a task can have many notes. A note without task has id_task = NULL.
+    - Deleting a task deletes its notes (ON DELETE CASCADE);
+      notes without task are not affected.
+    - Every title must contain at least one non-blank character.
+    - EVENTS: event_type classifies the event (birthday, reminder,
+      appointment); 'OTHER' is used when no type is given.
+    - EVENTS: ends_at is optional; when not NULL it must be later than starts_at.
+    - EVENTS: recurrence = 'NONE' means the event does not repeat.
+    - EVENTS: recurrence_until is only allowed when recurrence <> 'NONE'
+      and cannot be earlier than the date of starts_at.
+      If it is NULL on a repeating event, the event repeats forever.
+    - EVENTS: notifications of upcoming events are calculated from
+      starts_at and recurrence (not stored).
+endlegend
+
+' ---------- ENUMS ----------
+enum EVENT_TYPE {
+    BIRTHDAY
+    REMINDER
+    APPOINTMENT
+    OTHER
+}
+
+enum RECURRENCE {
+    NONE
+    DAILY
+    WEEKLY
+    MONTHLY
+    YEARLY
+}
+
+enum PRIORITY {
+    NONE
+    LOW
+    MEDIUM
+    HIGH
+}
+
+' ---------- EVENTS ----------
+class EVENTS {
+    id_event : INT <<PK>> <<IDENTITY>>
+    --
+    * title : VARCHAR
+    description : VARCHAR
+    * event_type : EVENT_TYPE = 'OTHER'
+    * starts_at : TIMESTAMP
+    ends_at : TIMESTAMP
+    location : VARCHAR
+    * recurrence : RECURRENCE = 'NONE'
+    recurrence_until : DATE
+    * created_at : TIMESTAMP = CURRENT_TIMESTAMP
+    * updated_at : TIMESTAMP = CURRENT_TIMESTAMP
+}
+
+' ---------- TASKS ----------
+class TASKS {
+    id_task : INT <<PK>> <<IDENTITY>>
+    --
+    id_event : INT <<FK>>
+    * title : VARCHAR
+    description : VARCHAR
+    * priority : PRIORITY = 'NONE'
+    due_date : DATE
+    completed_at : TIMESTAMP
+    * created_at : TIMESTAMP = CURRENT_TIMESTAMP
+    * updated_at : TIMESTAMP = CURRENT_TIMESTAMP
+}
+
+' ---------- NOTES ----------
+class NOTES {
+    id_note : INT <<PK>> <<IDENTITY>>
+    --
+    id_task : INT <<FK>>
+    * title : VARCHAR
+    description : VARCHAR
+    tag : VARCHAR
+    * is_important : BOOLEAN = FALSE
+    * created_at : TIMESTAMP = CURRENT_TIMESTAMP
+    * updated_at : TIMESTAMP = CURRENT_TIMESTAMP
+}
+
+' One event has many tasks; a task belongs to zero or one event.
+EVENTS "0..1" -right- "0..*" TASKS : has >
+
+' One task has many notes; a note belongs to zero or one task.
+TASKS "0..1" -right- "0..*" NOTES : has >
+
+' Enum types used by the columns.
+EVENT_TYPE <.. EVENTS
+RECURRENCE <.. EVENTS
+PRIORITY <.. TASKS
+
+@enduml

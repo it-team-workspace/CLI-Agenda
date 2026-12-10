@@ -1,0 +1,30 @@
+# =====================================================================
+# CLI-Agenda - PostgreSQL database
+# =====================================================================
+
+name: cli-agenda
+
+services:
+  db:
+    image: postgres:18-alpine3.23
+    container_name: cli-agenda-postgresql
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cli_agenda}
+      POSTGRES_USER: ${POSTGRES_USER:-cli_agenda}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cli_agenda}
+      TZ: Europe/Madrid
+      PGTZ: Europe/Madrid
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./bbdd/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
