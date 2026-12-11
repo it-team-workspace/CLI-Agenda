@@ -1,5 +1,6 @@
 package com.cliagenda.note.service;
 
+import com.cliagenda.common.exception.ValidationException;
 import com.cliagenda.note.dto.CreateNoteDto;
 import com.cliagenda.note.dto.NoteDto;
 import com.cliagenda.note.mapper.NoteMapper;
@@ -23,13 +24,23 @@ public class NoteServiceImpl implements NoteService {
         return NoteMapper.toDto(noteSaved);
     }
 
+
+    @Override
+    public  NoteDto findById(int id){
+
+    }
+
+    private Note getNoteOrThrow(int id) {
+        return noteRepository.findById(id)
+                .orElseThrow(() -> new ValidationException("Note " + id + " does not exist"));
+    }
+
     private void validate (CreateNoteDto dto){
         if(dto.title() == null || dto.title().isBlank()) {
-            //aqui voy a poner excepcion personalizada de Runtime
+            throw new ValidationException("Note title cannot be empty");
         }
-        if(dto.title().length() > MAX_TITLE_LENGTH)
-        {
-            //aqui tambien excepcion de Runtime
+        if(dto.title().length() > MAX_TITLE_LENGTH){
+            throw new ValidationException("Note title cannot exceed " + MAX_TITLE_LENGTH + " characters");
         }
     }
 }
