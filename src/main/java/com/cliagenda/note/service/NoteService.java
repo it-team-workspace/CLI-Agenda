@@ -7,9 +7,14 @@ import com.cliagenda.note.dto.UpdateNoteDto;
 
 public interface NoteService {
     NoteDto create(CreateNoteDto dto);
+
     NoteDto findById(int id);
+
     List<NoteDto> findAll();
+
     List<NoteDto> findImportant();
+
     NoteDto update(UpdateNoteDto dto);
+
     void deleteById(int id);
 }
