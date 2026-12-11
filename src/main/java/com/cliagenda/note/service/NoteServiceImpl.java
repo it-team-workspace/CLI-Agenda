@@ -9,6 +9,7 @@ import com.cliagenda.note.repository.NoteRepository;
 public class NoteServiceImpl implements NoteService {
 
     private final NoteRepository noteRepository;
+    private static final int MAX_TITLE_LENGTH = 100;
 
     public NoteServiceImpl(NoteRepository noteRepository){
         this.noteRepository = noteRepository;
@@ -16,13 +17,20 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public NoteDto create (CreateNoteDto dto){
-        //hare un metodo para esta comprobacion, para que se lea de un vistazo
-        if( dto.title() == null || dto.title().isBlank() || dto.title().length() > 100){
-            //aqui pongo la excepcion
-        }
+        validate(dto);
         Note note = NoteMapper.toEntity(dto);
         Note noteSaved = noteRepository.save(note);
         NoteDto noteDto = NoteMapper.toDto(noteSaved);
         return noteDto;
+    }
+
+    private void validate (CreateNoteDto dto){
+        if( dto.title() == null || dto.title().isBlank()) {
+            //aqui voy a poner excepcion personalizada de Runtime
+        }
+        if(dto.title().length() > MAX_TITLE_LENGTH)
+        {
+            //aqui tambien excepcion de Runtime
+        }
     }
 }
