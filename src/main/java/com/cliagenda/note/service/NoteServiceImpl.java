@@ -20,12 +20,11 @@ public class NoteServiceImpl implements NoteService {
         validate(dto);
         Note note = NoteMapper.toEntity(dto);
         Note noteSaved = noteRepository.save(note);
-        NoteDto noteDto = NoteMapper.toDto(noteSaved);
-        return noteDto;
+        return NoteMapper.toDto(noteSaved);
     }
 
     private void validate (CreateNoteDto dto){
-        if( dto.title() == null || dto.title().isBlank()) {
+        if(dto.title() == null || dto.title().isBlank()) {
             //aqui voy a poner excepcion personalizada de Runtime
         }
         if(dto.title().length() > MAX_TITLE_LENGTH)
