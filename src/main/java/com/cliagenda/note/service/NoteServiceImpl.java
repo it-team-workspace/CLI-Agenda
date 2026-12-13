@@ -7,6 +7,8 @@ import com.cliagenda.note.mapper.NoteMapper;
 import com.cliagenda.note.model.Note;
 import com.cliagenda.note.repository.NoteRepository;
 
+import java.util.NoSuchElementException;
+
 public class NoteServiceImpl implements NoteService {
 
     private final NoteRepository noteRepository;
@@ -27,12 +29,14 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public  NoteDto findById(int id){
-
+        Note note = getNoteOrThrow(id);
+        return NoteMapper.toDto(note);
     }
 
+    //buscarla, convertirla, devolverla
     private Note getNoteOrThrow(int id) {
         return noteRepository.findById(id)
-                .orElseThrow(() -> new ValidationException("Note " + id + " does not exist"));
+                .orElseThrow(() -> new NoSuchElementException("Note " + id + " does not exist"));
     }
 
     private void validate (CreateNoteDto dto){
