@@ -7,6 +7,7 @@ import com.cliagenda.note.mapper.NoteMapper;
 import com.cliagenda.note.model.Note;
 import com.cliagenda.note.repository.NoteRepository;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 
 public class NoteServiceImpl implements NoteService {
@@ -33,7 +34,11 @@ public class NoteServiceImpl implements NoteService {
         return NoteMapper.toDto(note);
     }
 
-    //buscarla, convertirla, devolverla
+    public List<NoteDto> findAll(){
+        return NoteMapper.toDtoList(noteRepository.findAll());
+    }
+
+
     private Note getNoteOrThrow(int id) {
         return noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note " + id + " does not exist"));
