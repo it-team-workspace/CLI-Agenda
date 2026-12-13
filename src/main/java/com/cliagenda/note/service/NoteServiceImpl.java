@@ -3,6 +3,7 @@ package com.cliagenda.note.service;
 import com.cliagenda.common.exception.ValidationException;
 import com.cliagenda.note.dto.CreateNoteDto;
 import com.cliagenda.note.dto.NoteDto;
+import com.cliagenda.note.dto.UpdateNoteDto;
 import com.cliagenda.note.mapper.NoteMapper;
 import com.cliagenda.note.model.Note;
 import com.cliagenda.note.repository.NoteRepository;
@@ -38,6 +39,15 @@ public class NoteServiceImpl implements NoteService {
         return NoteMapper.toDtoList(noteRepository.findAll());
     }
 
+    /*public List<NoteDto> findImportant(){
+
+    }*/
+
+    public void deleteById(int id){
+        if (!noteRepository.deleteById(id)) {
+            throw new NoSuchElementException("Note " + id + " does not exist");
+        }
+    }
 
     private Note getNoteOrThrow(int id) {
         return noteRepository.findById(id)
