@@ -12,8 +12,6 @@ public interface NoteService {
 
     List<NoteDto> findAll();
 
-    List<NoteDto> findImportant();
-
     NoteDto update(UpdateNoteDto dto);
 
     void deleteById(int id);

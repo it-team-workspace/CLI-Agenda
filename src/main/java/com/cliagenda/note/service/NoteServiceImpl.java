@@ -8,6 +8,7 @@ import com.cliagenda.note.mapper.NoteMapper;
 import com.cliagenda.note.model.Note;
 import com.cliagenda.note.repository.NoteRepository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -28,7 +29,6 @@ public class NoteServiceImpl implements NoteService {
         return NoteMapper.toDto(noteSaved);
     }
 
-
     @Override
     public  NoteDto findById(int id){
         Note note = getNoteOrThrow(id);
@@ -43,6 +43,7 @@ public class NoteServiceImpl implements NoteService {
 
     }*/
 
+    @Override
     public void deleteById(int id){
         if (!noteRepository.deleteById(id)) {
             throw new NoSuchElementException("Note " + id + " does not exist");
@@ -54,11 +55,11 @@ public class NoteServiceImpl implements NoteService {
                 .orElseThrow(() -> new NoSuchElementException("Note " + id + " does not exist"));
     }
 
-    private void validate (CreateNoteDto dto){
-        if(dto.title() == null || dto.title().isBlank()) {
+    private void validate (String title){
+        if(title == null || title.isBlank()) {
             throw new ValidationException("Note title cannot be empty");
         }
-        if(dto.title().length() > MAX_TITLE_LENGTH){
+        if(title.length() > MAX_TITLE_LENGTH){
             throw new ValidationException("Note title cannot exceed " + MAX_TITLE_LENGTH + " characters");
         }
     }
