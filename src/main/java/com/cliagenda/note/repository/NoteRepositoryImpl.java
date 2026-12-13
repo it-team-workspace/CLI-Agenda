@@ -18,7 +18,7 @@ public class NoteRepositoryImpl implements NoteRepository{
 
     private static final String SELECT_BY_ID = "SELECT " + COLUMNS + " FROM notes WHERE id_note = ?";
     private static final String SELECT_ALL = "SELECT " + COLUMNS + " FROM notes";
-    private static final String UPDATE = "UPDATE notes SET id_task = ?, title = ?, description = ?, tag = ?";
+    private static final String UPDATE = "UPDATE notes SET id_task = ?, title = ?, description = ?, tag = ?, is_important = ?, updated_at = CURRENT_TIMESTAMP WHERE id_note = ?";
     private static final String DELETE = "DELETE FROM notes WHERE id_note = ?";
 
     private final DatabaseConnection database;
@@ -86,9 +86,10 @@ public class NoteRepositoryImpl implements NoteRepository{
             ps.setString(3, note.getDescription());
             ps.setString(4, note.getTag());
             ps.setBoolean(5, note.getIsImportant());
+            ps.setInt(6, note.getId());
 
             return ps.executeUpdate() == 1;
-        } catch (Exception e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Error updating note with id " + note.getId(), e);
         }
     }

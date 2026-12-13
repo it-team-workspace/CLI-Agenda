@@ -8,7 +8,6 @@ import com.cliagenda.note.mapper.NoteMapper;
 import com.cliagenda.note.model.Note;
 import com.cliagenda.note.repository.NoteRepository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -23,7 +22,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public NoteDto create (CreateNoteDto dto){
-        validate(dto);
+        validate(dto.title());
         Note note = NoteMapper.toEntity(dto);
         Note noteSaved = noteRepository.save(note);
         return NoteMapper.toDto(noteSaved);
@@ -39,9 +38,28 @@ public class NoteServiceImpl implements NoteService {
         return NoteMapper.toDtoList(noteRepository.findAll());
     }
 
-    /*public List<NoteDto> findImportant(){
+    @Override
+    public NoteDto update(UpdateNoteDto dto) {
+        validate(dto.title());
+        Note currentNote = getNoteOrThrow(dto.id());
 
-    }*/
+        Note updatedNote = Note.createFromDatabase(
+                currentNote.getId(),
+                currentNote.getIdTask(),
+                dto.title(),
+                dto.description(),
+                dto.tag(),
+                dto.important(),
+                currentNote.getCreatedAt(),
+                currentNote.getUpdatedAt()
+        );
+        boolean updated = noteRepository.update(updatedNote);
+        if (!updated) {
+            throw new NoSuchElementException("Note " + dto.id() + " does not exist");
+        }
+        Note note = getNoteOrThrow(updatedNote.getId());
+        return NoteMapper.toDto(note);
+    }
 
     @Override
     public void deleteById(int id){
