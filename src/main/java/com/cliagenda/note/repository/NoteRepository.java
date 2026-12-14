@@ -19,4 +19,5 @@ public interface NoteRepository {
 
     List<Note> findImportant();
 
+    List<Note> findByTag(String tag);
 }

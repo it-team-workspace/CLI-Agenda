@@ -21,6 +21,7 @@ public class NoteRepositoryImpl implements NoteRepository{
     private static final String UPDATE = "UPDATE notes SET id_task = ?, title = ?, description = ?, tag = ?, is_important = ?, updated_at = CURRENT_TIMESTAMP WHERE id_note = ?";
     private static final String DELETE = "DELETE FROM notes WHERE id_note = ?";
     private static final String FIND_IMPORTANT = "SELECT " + COLUMNS + "FROM notes WHERE is_important = TRUE ORDER BY id_note";
+    private static final String FIND_BY_TAG = "SELECT " + COLUMNS + "FROM notes WHERE LOWER(tag) = LOWER(?) ORDER BY id_note";
 
     private final DatabaseConnection database;
 
@@ -119,6 +120,23 @@ public class NoteRepositoryImpl implements NoteRepository{
             return notes;
         } catch (SQLException e) {
             throw new DataAccessException("Error listing important notes", e);
+        }
+    }
+
+    @Override
+    public List<Note> findByTag(String tag) {
+        List<Note> notes = new ArrayList<>();
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(FIND_BY_TAG)) {
+            ps.setString(1, tag);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    notes.add(toNote(rs));
+                }
+            }
+            return notes;
+        } catch (SQLException e) {
+            throw new DataAccessException("Error searching notes by tag " + tag, e);
         }
     }
 

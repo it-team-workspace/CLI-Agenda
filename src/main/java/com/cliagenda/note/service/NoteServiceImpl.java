@@ -26,7 +26,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public NoteDto create(CreateNoteDto dto) {
-        validate(dto.title());
+        validateTitle(dto.title());
         Note note = NoteMapper.toEntity(dto);
         Note noteSaved = noteRepository.save(note);
         return NoteMapper.toDto(noteSaved);
@@ -44,7 +44,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public NoteDto update(UpdateNoteDto dto) {
-        validate(dto.title());
+        validateTitle(dto.title());
         Note currentNote = getNoteOrThrow(dto.id());
 
         Note updatedNote = Note.createFromDatabase(
@@ -99,10 +99,15 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public NoteDto tagNote(int id, String tag){
-        validate(tag);
+        validateTag(tag);
         Note note = getNoteOrThrow(id);
         note.setTag(tag.trim());
         return persist(note);
+    }
+
+    @Override
+    public List<NoteDto> findByTag(String tag){
+        return NoteMapper.toDtoList(noteRepository.findByTag(tag.trim()));
     }
 
     private Note getNoteOrThrow(int id) {
@@ -110,7 +115,16 @@ public class NoteServiceImpl implements NoteService {
                 .orElseThrow(() -> new NoSuchElementException("Note " + id + " does not exist"));
     }
 
-    private void validate (String title){
+    private void validateTag(String tag) {
+        if (tag == null || tag.isBlank()) {
+            throw new ValidationException("Note tag cannot be empty");
+        }
+        if (tag.trim().length() > MAX_TAG_LENGTH) {
+            throw new ValidationException("Note tag cannot exceed " + MAX_TAG_LENGTH + " characters");
+        }
+    }
+
+    private void validateTitle (String title){
         if(title == null || title.isBlank()) {
             throw new ValidationException("Note title cannot be empty");
         }

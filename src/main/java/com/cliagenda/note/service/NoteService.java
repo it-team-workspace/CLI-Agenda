@@ -23,4 +23,6 @@ public interface NoteService {
     List<NoteDto> findImportant();
 
     NoteDto tagNote(int id, String tag);
+
+    List<NoteDto> findByTag(String tag);
 }
