@@ -1,0 +1,18 @@
+package com.cliagenda.note.service;
+
+import com.cliagenda.note.dto.CreateNoteDto;
+import com.cliagenda.note.dto.NoteDto;
+import java.util.List;
+import com.cliagenda.note.dto.UpdateNoteDto;
+
+public interface NoteService {
+    NoteDto create(CreateNoteDto dto);
+
+    NoteDto findById(int id);
+
+    List<NoteDto> findAll();
+
+    NoteDto update(UpdateNoteDto dto);
+
+    void deleteById(int id);
+}
