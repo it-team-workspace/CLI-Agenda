@@ -18,6 +18,7 @@ public class NoteServiceImpl implements NoteService {
 
     private final NoteRepository noteRepository;
     private static final int MAX_TITLE_LENGTH = 100;
+    private static final int MAX_TAG_LENGTH = 45;
 
     public NoteServiceImpl(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;
@@ -94,6 +95,14 @@ public class NoteServiceImpl implements NoteService {
     @Override
     public List<NoteDto> findImportant() {
         return NoteMapper.toDtoList(noteRepository.findImportant());
+    }
+
+    @Override
+    public NoteDto tagNote(int id, String tag){
+        validate(tag);
+        Note note = getNoteOrThrow(id);
+        note.setTag(tag.trim());
+        return persist(note);
     }
 
     private Note getNoteOrThrow(int id) {

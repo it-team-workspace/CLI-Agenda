@@ -21,4 +21,6 @@ public interface NoteService {
     NoteDto markAsNotImportant(int id);
 
     List<NoteDto> findImportant();
+
+    NoteDto tagNote(int id, String tag);
 }
