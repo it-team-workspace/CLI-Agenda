@@ -16,5 +16,5 @@ public interface NoteService {
 
     void deleteById(int id);
 
-    void markAsImportant(int id);
+    NoteDto markAsImportant(int id);
 }

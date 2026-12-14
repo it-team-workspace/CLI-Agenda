@@ -7,6 +7,9 @@ import com.cliagenda.note.dto.UpdateNoteDto;
 import com.cliagenda.note.mapper.NoteMapper;
 import com.cliagenda.note.model.Note;
 import com.cliagenda.note.repository.NoteRepository;
+import com.cliagenda.task.dto.TaskDto;
+import com.cliagenda.task.mapper.TaskMapper;
+import com.cliagenda.task.model.Task;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -16,12 +19,12 @@ public class NoteServiceImpl implements NoteService {
     private final NoteRepository noteRepository;
     private static final int MAX_TITLE_LENGTH = 100;
 
-    public NoteServiceImpl(NoteRepository noteRepository){
+    public NoteServiceImpl(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;
     }
 
     @Override
-    public NoteDto create (CreateNoteDto dto){
+    public NoteDto create(CreateNoteDto dto) {
         validate(dto.title());
         Note note = NoteMapper.toEntity(dto);
         Note noteSaved = noteRepository.save(note);
@@ -29,12 +32,12 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    public  NoteDto findById(int id){
+    public NoteDto findById(int id) {
         Note note = getNoteOrThrow(id);
         return NoteMapper.toDto(note);
     }
 
-    public List<NoteDto> findAll(){
+    public List<NoteDto> findAll() {
         return NoteMapper.toDtoList(noteRepository.findAll());
     }
 
@@ -62,22 +65,22 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    public void deleteById(int id){
+    public void deleteById(int id) {
         if (!noteRepository.deleteById(id)) {
             throw new NoSuchElementException("Note " + id + " does not exist");
         }
     }
 
-    //1. Busca la nota. 2: modfifica el atributo con el metodo. 3: se la pasa a update para
-    //que la actualice, retorna la nota actualizada
     @Override
-    public void markAsImportant(int id) {
+    public NoteDto markAsImportant(int id) {
         Note note = getNoteOrThrow(id);
-        note.markAsImportant();
-        if(!noteRepository.update(note)){
-            throw new NoSuchElementException("Note " + id + ", it is already marked as important.");
+        if (note.getIsImportant()) {
+            throw new ValidationException("Note " + id + " is already marked as important.");
         }
+        note.markAsImportant();
+        return persist(note);
     }
+
 
 //metodo desmarcar, verificar si existe la nota con ese id, si existe, verificar que valor hay en is_important
     //si esta en true, ponerlo a false, si esta en false, asvisar de que eso ya esta marcado como no importante
@@ -94,5 +97,12 @@ public class NoteServiceImpl implements NoteService {
         if(title.length() > MAX_TITLE_LENGTH){
             throw new ValidationException("Note title cannot exceed " + MAX_TITLE_LENGTH + " characters");
         }
+    }
+
+    private NoteDto persist(Note note) {
+        if (!noteRepository.update(note)) {
+            throw new NoSuchElementException("Note " + note.getId() + " does not exist");
+        }
+        return NoteMapper.toDto(getNoteOrThrow(note.getId()));
     }
 }
