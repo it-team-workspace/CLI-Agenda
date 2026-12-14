@@ -21,3 +21,4 @@ public interface NoteService {
     NoteDto markAsNotImportant(int id);
 
     List<NoteDto> findImportant();
+}
