@@ -15,4 +15,10 @@ public interface NoteService {
     NoteDto update(UpdateNoteDto dto);
 
     void deleteById(int id);
+
+    NoteDto markAsImportant(int id);
+
+    NoteDto markAsNotImportant(int id);
+
+    List<NoteDto> findImportant();
 }
