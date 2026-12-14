@@ -81,6 +81,18 @@ public class NoteServiceImpl implements NoteService {
         return persist(note);
     }
 
+    @Override
+    public NoteDto markAsNotImportant(int id) {
+        Note note = getNoteOrThrow(id);
+        if (!note.getIsImportant()) {
+            throw new ValidationException("Note " + id + " it is defined as not important.");
+        }
+        note.markAsNotImportant();
+        return persist(note);
+    }
+
+
+
 
 //metodo desmarcar, verificar si existe la nota con ese id, si existe, verificar que valor hay en is_important
     //si esta en true, ponerlo a false, si esta en false, asvisar de que eso ya esta marcado como no importante

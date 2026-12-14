@@ -18,4 +18,4 @@ public interface NoteService {
 
     NoteDto markAsImportant(int id);
 
-}
+    NoteDto markAsNotImportant(int id);
