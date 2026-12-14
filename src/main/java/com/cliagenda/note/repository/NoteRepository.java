@@ -17,6 +17,6 @@ public interface NoteRepository {
 
     boolean deleteById(int id);
 
-
+    List<Note> findImportant();
 
 }

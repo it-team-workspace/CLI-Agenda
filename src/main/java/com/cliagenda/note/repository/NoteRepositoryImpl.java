@@ -20,6 +20,7 @@ public class NoteRepositoryImpl implements NoteRepository{
     private static final String SELECT_ALL = "SELECT " + COLUMNS + " FROM notes";
     private static final String UPDATE = "UPDATE notes SET id_task = ?, title = ?, description = ?, tag = ?, is_important = ?, updated_at = CURRENT_TIMESTAMP WHERE id_note = ?";
     private static final String DELETE = "DELETE FROM notes WHERE id_note = ?";
+    private static final String FIND_IMPORTANT = "SELECT " + COLUMNS + "FROM notes WHERE is_important = TRUE ORDER BY id_note";
 
     private final DatabaseConnection database;
 
@@ -103,6 +104,21 @@ public class NoteRepositoryImpl implements NoteRepository{
             return ps.executeUpdate() == 1;
         } catch (Exception e) {
             throw new DataAccessException("Error deleting note with id " + id, e);
+        }
+    }
+
+    @Override
+    public List<Note> findImportant() {
+        List<Note> notes = new ArrayList<>();
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(FIND_IMPORTANT);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                notes.add(toNote(rs));
+            }
+            return notes;
+        } catch (SQLException e) {
+            throw new DataAccessException("Error listing important notes", e);
         }
     }
 
