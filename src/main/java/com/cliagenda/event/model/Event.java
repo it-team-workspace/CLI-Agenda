@@ -5,7 +5,7 @@ import com.cliagenda.common.exception.ValidationException;
 import java.time.LocalDateTime;
 
 public class Event {
-    private final int id;
+    private final Integer id;
     private final String title;
     private final String description;
     private final EventType eventType;
@@ -17,7 +17,7 @@ public class Event {
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
 
-    private Event(int id, String title, String description, EventType eventType, LocalDateTime startsAt,
+    private Event(Integer id, String title, String description, EventType eventType, LocalDateTime startsAt,
                  LocalDateTime endsAt, String location, Recurrence recurrence, LocalDateTime recurrenceUntil,
                  LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
@@ -33,10 +33,10 @@ public class Event {
         this.updatedAt = updatedAt;
     }
 
-    public static Event createEvent(int id, String title, String description, EventType eventType,
+    public static Event createEvent(String title, String description, EventType eventType,
                                     LocalDateTime startsAt, LocalDateTime endsAt, String location,
                                     Recurrence recurrence, LocalDateTime recurrenceUntil) {
-        return new Event(id, title, description, eventType,
+        return new Event(null, title, description, eventType,
                 startsAt, endsAt, location,
                 recurrence, recurrenceUntil,
                 null, null);
