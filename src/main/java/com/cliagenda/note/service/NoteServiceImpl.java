@@ -68,6 +68,20 @@ public class NoteServiceImpl implements NoteService {
         }
     }
 
+    //1. Busca la nota. 2: modfifica el atributo con el metodo. 3: se la pasa a update para
+    //que la actualice, retorna la nota actualizada
+    @Override
+    public void markAsImportant(int id) {
+        Note note = getNoteOrThrow(id);
+        note.markAsImportant();
+        if(!noteRepository.update(note)){
+            throw new NoSuchElementException("Note " + id + ", it is already marked as important.");
+        }
+    }
+
+//metodo desmarcar, verificar si existe la nota con ese id, si existe, verificar que valor hay en is_important
+    //si esta en true, ponerlo a false, si esta en false, asvisar de que eso ya esta marcado como no importante
+
     private Note getNoteOrThrow(int id) {
         return noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note " + id + " does not exist"));

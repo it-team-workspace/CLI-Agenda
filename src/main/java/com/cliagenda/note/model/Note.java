@@ -81,9 +81,10 @@ public class Note {
 
     public void setImportant(boolean important) {
         this.isImportant = important;
-    }
 
-    public void markAsImportant(){
-        this.isImportant = true;
     }
-}
+        public void markAsImportant() {
+            this.isImportant = true;
+        }
+
+    }

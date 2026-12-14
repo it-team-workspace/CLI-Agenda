@@ -15,4 +15,6 @@ public interface NoteService {
     NoteDto update(UpdateNoteDto dto);
 
     void deleteById(int id);
+
+    void markAsImportant(int id);
 }
