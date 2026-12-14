@@ -110,6 +110,11 @@ public class NoteServiceImpl implements NoteService {
         return NoteMapper.toDtoList(noteRepository.findByTag(tag.trim()));
     }
 
+    @Override
+    public List<NoteDto> findByKeyword(String keyword) {
+        return NoteMapper.toDtoList(noteRepository.findByKeyword(keyword.trim()));
+    }
+
     private Note getNoteOrThrow(int id) {
         return noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note " + id + " does not exist"));

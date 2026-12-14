@@ -22,6 +22,7 @@ public class NoteRepositoryImpl implements NoteRepository{
     private static final String DELETE = "DELETE FROM notes WHERE id_note = ?";
     private static final String FIND_IMPORTANT = "SELECT " + COLUMNS + "FROM notes WHERE is_important = TRUE ORDER BY id_note";
     private static final String FIND_BY_TAG = "SELECT " + COLUMNS + "FROM notes WHERE LOWER(tag) = LOWER(?) ORDER BY id_note";
+    private static final String FIND_BY_KEYWORD = "SELECT " + COLUMNS + "FROM notes WHERE title ILIKE ? OR description ILIKE ? ORDER BY id_note";
 
     private final DatabaseConnection database;
 
@@ -139,6 +140,26 @@ public class NoteRepositoryImpl implements NoteRepository{
             throw new DataAccessException("Error searching notes by tag " + tag, e);
         }
     }
+
+    @Override
+    public List<Note> findByKeyword(String keyword) {
+        List<Note> notes = new ArrayList<>();
+        String pattern = "%" + keyword + "%";
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(FIND_BY_KEYWORD)) {
+            ps.setString(1, pattern);
+            ps.setString(2, pattern);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    notes.add(toNote(rs));
+                }
+            }
+            return notes;
+        } catch (SQLException e) {
+            throw new DataAccessException("Error searching notes by keyword " + keyword, e);
+        }
+    }
+
 
     private Note toNote(ResultSet rs) throws SQLException {
         return Note.createFromDatabase(rs.getInt("id_note"),

@@ -25,4 +25,6 @@ public interface NoteService {
     NoteDto tagNote(int id, String tag);
 
     List<NoteDto> findByTag(String tag);
+
+    List<NoteDto> findByKeyword(String keyword);
 }
