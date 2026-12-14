@@ -2,6 +2,8 @@ package com.cliagenda.note.service;
 
 import com.cliagenda.note.dto.CreateNoteDto;
 import com.cliagenda.note.dto.NoteDto;
+
+import java.time.LocalDate;
 import java.util.List;
 import com.cliagenda.note.dto.UpdateNoteDto;
 
@@ -27,4 +29,6 @@ public interface NoteService {
     List<NoteDto> findByTag(String tag);
 
     List<NoteDto> findByKeyword(String keyword);
+
+    List<NoteDto> findByCreatedDate(LocalDate date);
 }
