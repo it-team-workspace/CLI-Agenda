@@ -4,6 +4,9 @@ import com.cliagenda.event.cli.EventMenu;
 import com.cliagenda.event.repository.EventRepositoryImpl;
 import com.cliagenda.event.service.EventService;
 import com.cliagenda.event.service.EventServiceImpl;
+import com.cliagenda.note.repository.NoteRepositoryImpl;
+import com.cliagenda.note.service.NoteService;
+import com.cliagenda.note.service.NoteServiceImpl;
 import com.cliagenda.task.cli.TaskMenu;
 import com.cliagenda.task.repository.TaskRepositoryImpl;
 import com.cliagenda.task.service.TaskService;
@@ -62,5 +65,10 @@ public class MainMenu {
     private void openTasks() {
         TaskService taskService = new TaskServiceImpl(new TaskRepositoryImpl());
         new TaskMenu(taskService, scanner).run();
+    }
+
+    private void openNotes(){
+        NoteService noteService = new NoteServiceImpl(new NoteRepositoryImpl());
+        new NoteMenu(noteService, scanner).run;
     }
 }
