@@ -5,6 +5,7 @@ import com.cliagenda.common.exception.DataAccessException;
 import com.cliagenda.note.model.Note;
 
 import java.sql.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +23,9 @@ public class NoteRepositoryImpl implements NoteRepository{
     private static final String DELETE = "DELETE FROM notes WHERE id_note = ?";
     private static final String FIND_IMPORTANT = "SELECT " + COLUMNS + "FROM notes WHERE is_important = TRUE ORDER BY id_note";
     private static final String FIND_BY_TAG = "SELECT " + COLUMNS + "FROM notes WHERE LOWER(tag) = LOWER(?) ORDER BY id_note";
+    private static final String FIND_BY_KEYWORD = "SELECT " + COLUMNS + "FROM notes WHERE title ILIKE ? OR description ILIKE ? ORDER BY id_note";
+    private static final String FIND_BY_CREATED_DATE = "SELECT " + COLUMNS + "FROM notes WHERE CAST(created_at AS DATE) = ? ORDER BY id_note";
+
 
     private final DatabaseConnection database;
 
@@ -137,6 +141,42 @@ public class NoteRepositoryImpl implements NoteRepository{
             return notes;
         } catch (SQLException e) {
             throw new DataAccessException("Error searching notes by tag " + tag, e);
+        }
+    }
+
+    @Override
+    public List<Note> findByKeyword(String keyword) {
+        List<Note> notes = new ArrayList<>();
+        String pattern = "%" + keyword + "%";
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(FIND_BY_KEYWORD)) {
+            ps.setString(1, pattern);
+            ps.setString(2, pattern);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    notes.add(toNote(rs));
+                }
+            }
+            return notes;
+        } catch (SQLException e) {
+            throw new DataAccessException("Error searching notes by keyword " + keyword, e);
+        }
+    }
+
+    @Override
+    public List<Note> findByCreatedDate(LocalDate date) {
+        List<Note> notes = new ArrayList<>();
+        try (Connection connection = database.getConnection();
+             PreparedStatement ps = connection.prepareStatement(FIND_BY_CREATED_DATE)) {
+            ps.setObject(1, date);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    notes.add(toNote(rs));
+                }
+            }
+            return notes;
+        } catch (SQLException e) {
+            throw new DataAccessException("Error searching notes by creation date " + date, e);
         }
     }
 

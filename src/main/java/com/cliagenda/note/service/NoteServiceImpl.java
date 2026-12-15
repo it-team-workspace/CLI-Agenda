@@ -11,6 +11,7 @@ import com.cliagenda.task.dto.TaskDto;
 import com.cliagenda.task.mapper.TaskMapper;
 import com.cliagenda.task.model.Task;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -110,9 +111,26 @@ public class NoteServiceImpl implements NoteService {
         return NoteMapper.toDtoList(noteRepository.findByTag(tag.trim()));
     }
 
+    @Override
+    public List<NoteDto> findByKeyword(String keyword) {
+        return NoteMapper.toDtoList(noteRepository.findByKeyword(keyword.trim()));
+    }
+
+    @Override
+    public List<NoteDto> findByCreatedDate(LocalDate date) {
+        validateDate(date);
+        return NoteMapper.toDtoList(noteRepository.findByCreatedDate(date));
+    }
+
     private Note getNoteOrThrow(int id) {
         return noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note " + id + " does not exist"));
+    }
+
+    private void validateDate(LocalDate date) {
+        if (date == null) {
+            throw new ValidationException("Search date cannot be empty");
+        }
     }
 
     private void validateTag(String tag) {
