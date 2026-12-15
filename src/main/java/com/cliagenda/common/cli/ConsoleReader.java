@@ -1,11 +1,16 @@
 package com.cliagenda.common.cli;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 public final class ConsoleReader {
     public static final String CLEAR_VALUE = "-";
+
+    private static final String DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm";
+    private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN);
 
     private final Scanner scanner;
 
@@ -86,6 +91,34 @@ public final class ConsoleReader {
             }
 
             System.out.println("Invalid date. Use the format yyyy-MM-dd.");
+        }
+    }
+
+    public LocalDateTime readDateTime(String prompt) {
+        while (true) {
+            String line = readLine(prompt + " (" + DATE_TIME_PATTERN + ")");
+            LocalDateTime dateTime = parseDateTime(line);
+            if (dateTime != null) {
+                return dateTime;
+            }
+
+            System.out.println("Invalid date and time. Use the format " + DATE_TIME_PATTERN + ".");
+        }
+    }
+
+    public LocalDateTime readOptionalDateTime(String prompt) {
+        while (true) {
+            String line = readLine(prompt + " (" + DATE_TIME_PATTERN + ", Enter to skip)");
+            if (line.isEmpty()) {
+                return null;
+            }
+
+            LocalDateTime dateTime = parseDateTime(line);
+            if (dateTime != null) {
+                return dateTime;
+            }
+
+            System.out.println("Invalid date and time. Use the format " + DATE_TIME_PATTERN + ".");
         }
     }
 
@@ -198,6 +231,44 @@ public final class ConsoleReader {
         }
     }
 
+    public LocalDateTime readDateTimeOrKeep(String prompt, LocalDateTime current) {
+        while (true) {
+            String line = readLine(prompt + " (" + DATE_TIME_PATTERN + ") [" + current.format(DATE_TIME_FORMAT) + "]");
+            if (line.isEmpty()) {
+                return current;
+            }
+
+            LocalDateTime dateTime = parseDateTime(line);
+            if (dateTime != null) {
+                return dateTime;
+            }
+
+            System.out.println("Invalid value, try again.");
+        }
+    }
+
+    public LocalDateTime readOptionalDateTimeOrKeep(String prompt, LocalDateTime current) {
+        String shown = current == null ? show(null) : current.format(DATE_TIME_FORMAT);
+
+        while (true) {
+            String line = readLine(prompt + " (" + DATE_TIME_PATTERN + ") [" + shown + "]" + keepOrClearHint());
+            if (line.isEmpty()) {
+                return current;
+            }
+
+            if (line.equals(CLEAR_VALUE)) {
+                return null;
+            }
+
+            LocalDateTime dateTime = parseDateTime(line);
+            if (dateTime != null) {
+                return dateTime;
+            }
+
+            System.out.println("Invalid value, try again.");
+        }
+    }
+
     public boolean confirm(String prompt) {
         while (true) {
             String line = readLine(prompt + " (y/n)").toLowerCase();
@@ -258,6 +329,14 @@ public final class ConsoleReader {
     private LocalDate parseDate(String text) {
         try {
             return LocalDate.parse(text);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    private LocalDateTime parseDateTime(String text) {
+        try {
+            return LocalDateTime.parse(text, DATE_TIME_FORMAT);
         } catch (DateTimeParseException e) {
             return null;
         }

@@ -1,5 +1,9 @@
 package com.cliagenda.common.cli;
 
+import com.cliagenda.event.cli.EventMenu;
+import com.cliagenda.event.repository.EventRepositoryImpl;
+import com.cliagenda.event.service.EventService;
+import com.cliagenda.event.service.EventServiceImpl;
 import com.cliagenda.task.cli.TaskMenu;
 import com.cliagenda.task.repository.TaskRepositoryImpl;
 import com.cliagenda.task.service.TaskService;
@@ -7,7 +11,7 @@ import com.cliagenda.task.service.TaskServiceImpl;
 
 import java.util.Scanner;
 
-// TODO: temporary main menu. Wire NoteMenu and EventMenu once those modules are finished.
+// TODO: temporary main menu. Wire NoteMenu once that module is finished.
 public class MainMenu {
     private static final String MENU = """
 
@@ -38,7 +42,7 @@ public class MainMenu {
 
     private boolean handle(int option) {
         switch (option) {
-            case 1 -> System.out.println("Events menu is not available yet.");
+            case 1 -> openEvents();
             case 2 -> openTasks();
             case 3 -> System.out.println("Notes menu is not available yet.");
             case 0 -> {
@@ -47,6 +51,12 @@ public class MainMenu {
             default -> System.out.println("Unknown option, try again.");
         }
         return true;
+    }
+
+    private void openEvents() {
+        EventService eventService = new EventServiceImpl(new EventRepositoryImpl());
+        TaskService taskService = new TaskServiceImpl(new TaskRepositoryImpl());
+        new EventMenu(eventService, taskService, scanner).run();
     }
 
     private void openTasks() {
