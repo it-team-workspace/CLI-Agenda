@@ -11,6 +11,7 @@ import com.cliagenda.task.dto.TaskDto;
 import com.cliagenda.task.mapper.TaskMapper;
 import com.cliagenda.task.model.Task;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -18,6 +19,7 @@ public class NoteServiceImpl implements NoteService {
 
     private final NoteRepository noteRepository;
     private static final int MAX_TITLE_LENGTH = 100;
+    private static final int MAX_TAG_LENGTH = 45;
 
     public NoteServiceImpl(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;
@@ -25,7 +27,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public NoteDto create(CreateNoteDto dto) {
-        validate(dto.title());
+        validateTitle(dto.title());
         Note note = NoteMapper.toEntity(dto);
         Note noteSaved = noteRepository.save(note);
         return NoteMapper.toDto(noteSaved);
@@ -43,7 +45,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public NoteDto update(UpdateNoteDto dto) {
-        validate(dto.title());
+        validateTitle(dto.title());
         Note currentNote = getNoteOrThrow(dto.id());
 
         Note updatedNote = Note.createFromDatabase(
@@ -96,12 +98,51 @@ public class NoteServiceImpl implements NoteService {
         return NoteMapper.toDtoList(noteRepository.findImportant());
     }
 
+    @Override
+    public NoteDto tagNote(int id, String tag){
+        validateTag(tag);
+        Note note = getNoteOrThrow(id);
+        note.setTag(tag.trim());
+        return persist(note);
+    }
+
+    @Override
+    public List<NoteDto> findByTag(String tag){
+        return NoteMapper.toDtoList(noteRepository.findByTag(tag.trim()));
+    }
+
+    @Override
+    public List<NoteDto> findByKeyword(String keyword) {
+        return NoteMapper.toDtoList(noteRepository.findByKeyword(keyword.trim()));
+    }
+
+    @Override
+    public List<NoteDto> findByCreatedDate(LocalDate date) {
+        validateDate(date);
+        return NoteMapper.toDtoList(noteRepository.findByCreatedDate(date));
+    }
+
     private Note getNoteOrThrow(int id) {
         return noteRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Note " + id + " does not exist"));
     }
 
-    private void validate (String title){
+    private void validateDate(LocalDate date) {
+        if (date == null) {
+            throw new ValidationException("Search date cannot be empty");
+        }
+    }
+
+    private void validateTag(String tag) {
+        if (tag == null || tag.isBlank()) {
+            throw new ValidationException("Note tag cannot be empty");
+        }
+        if (tag.trim().length() > MAX_TAG_LENGTH) {
+            throw new ValidationException("Note tag cannot exceed " + MAX_TAG_LENGTH + " characters");
+        }
+    }
+
+    private void validateTitle (String title){
         if(title == null || title.isBlank()) {
             throw new ValidationException("Note title cannot be empty");
         }
