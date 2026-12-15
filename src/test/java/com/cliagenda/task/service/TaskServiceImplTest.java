@@ -29,7 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-class TaskServiceTest {
+class TaskServiceImplTest {
 
     private static final int EXISTING_ID = 1;
     private static final int NON_EXISTENT_ID = 99;
@@ -43,7 +43,7 @@ class TaskServiceTest {
     @BeforeEach
     void setUp() {
         taskRepository = mock(TaskRepository.class);
-        taskService = new TaskService(taskRepository);
+        taskService = new TaskServiceImpl(taskRepository);
     }
 
     // helpers
