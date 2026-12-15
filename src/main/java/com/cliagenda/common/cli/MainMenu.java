@@ -3,6 +3,7 @@ package com.cliagenda.common.cli;
 import com.cliagenda.task.cli.TaskMenu;
 import com.cliagenda.task.repository.TaskRepositoryImpl;
 import com.cliagenda.task.service.TaskService;
+import com.cliagenda.task.service.TaskServiceImpl;
 
 import java.util.Scanner;
 
@@ -49,7 +50,7 @@ public class MainMenu {
     }
 
     private void openTasks() {
-        TaskService taskService = new TaskService(new TaskRepositoryImpl());
+        TaskService taskService = new TaskServiceImpl(new TaskRepositoryImpl());
         new TaskMenu(taskService, scanner).run();
     }
 }
