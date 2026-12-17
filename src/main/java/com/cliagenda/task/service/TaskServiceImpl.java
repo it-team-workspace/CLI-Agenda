@@ -1,5 +1,6 @@
 package com.cliagenda.task.service;
 
+import com.cliagenda.event.repository.EventRepository;
 import com.cliagenda.task.dto.CreateTaskDto;
 import com.cliagenda.task.dto.TaskDto;
 import com.cliagenda.task.dto.UpdateTaskDto;
@@ -14,13 +15,16 @@ import java.util.NoSuchElementException;
 
 public class TaskServiceImpl implements TaskService {
     private final TaskRepository taskRepository;
+    private final EventRepository eventRepository;
 
-    public TaskServiceImpl(TaskRepository taskRepository) {
+    public TaskServiceImpl(TaskRepository taskRepository, EventRepository eventRepository) {
         this.taskRepository = taskRepository;
+        this.eventRepository = eventRepository;
     }
 
     @Override
     public TaskDto create(CreateTaskDto dto) {
+        checkEventExists(dto.idEvent());
         Task saved = taskRepository.save(TaskMapper.toEntity(dto));
 
         return TaskMapper.toDto(saved);
@@ -92,8 +96,8 @@ public class TaskServiceImpl implements TaskService {
         if (dto.id() == null) {
             throw new IllegalArgumentException("Task id is required to update");
         }
-
         Task task = getTaskOrThrow(dto.id());
+        checkEventExists(dto.idEvent());
         TaskMapper.updateEntity(task, dto);
 
         return persist(task);
@@ -130,6 +134,12 @@ public class TaskServiceImpl implements TaskService {
     private Task getTaskOrThrow(int id) {
         return taskRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Task " + id + " does not exist"));
+    }
+
+    private void checkEventExists(Integer idEvent) {
+        if (idEvent != null && eventRepository.findById(idEvent).isEmpty()) {
+            throw new NoSuchElementException("Event " + idEvent + " does not exist");
+        }
     }
 
     private TaskDto persist(Task task) {
