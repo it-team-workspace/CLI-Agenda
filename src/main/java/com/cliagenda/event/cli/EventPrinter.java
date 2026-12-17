@@ -81,10 +81,10 @@ final class EventPrinter {
         String ends = occurrence.endsAt() == null ? "" : " to " + format(occurrence.endsAt());
         String repeats = event.recurrence() == Recurrence.NONE ? "" : " (" + event.recurrence().getLabel() + ")";
 
-        System.out.printf("%s%s | [%d] %s | %s%s%n",
+        System.out.printf("[%d] %s%s | %s | %s%s%n",
+                event.id(),
                 format(occurrence.startsAt()),
                 ends,
-                event.id(),
                 event.title(),
                 event.eventType().getLabel(),
                 repeats);
