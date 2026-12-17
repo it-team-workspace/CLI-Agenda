@@ -334,4 +334,83 @@ public final class ConsoleReader {
             return null;
         }
     }
+
+    private String tooEarlyMessage(LocalDate earliest) {
+        return "The date cannot be earlier than " + earliest + ".";
+    }
+
+    public LocalDateTime readOptionalDateTimeAfterOrKeep(String prompt, LocalDateTime current,
+                                                         LocalDateTime lowerBound) {
+        while (true) {
+            LocalDateTime dateTime = readOptionalDateTimeOrKeep(prompt, current);
+            if (dateTime == null || dateTime.isAfter(lowerBound)) {
+                return dateTime;
+            }
+
+            System.out.println(notLaterMessage(lowerBound));
+        }
+    }
+
+    private String tooEarlyMessage(LocalDateTime earliest) {
+        return "The date and time cannot be earlier than " + earliest.format(DATE_TIME_FORMAT) + ".";
+    }
+
+    private String notLaterMessage(LocalDateTime lowerBound) {
+        return "The date and time must be later than " + lowerBound.format(DATE_TIME_FORMAT) + ".";
+    }
+
+    public LocalDateTime readDateTimeOrKeep(String prompt, LocalDateTime current, LocalDateTime earliest) {
+        while (true) {
+            LocalDateTime dateTime = readDateTimeOrKeep(prompt, current);
+            if (dateTime.equals(current) || !dateTime.isBefore(earliest)) {
+                return dateTime;
+            }
+
+            System.out.println(tooEarlyMessage(earliest));
+        }
+    }
+
+    public LocalDate readOptionalDateOrKeep(String prompt, LocalDate current, LocalDate earliest) {
+        while (true) {
+            LocalDate date = readOptionalDateOrKeep(prompt, current);
+            if (date == null || date.equals(current) || !date.isBefore(earliest)) {
+                return date;
+            }
+
+            System.out.println(tooEarlyMessage(earliest));
+        }
+    }
+
+    public LocalDateTime readDateTime(String prompt, LocalDateTime earliest) {
+        while (true) {
+            LocalDateTime dateTime = readDateTime(prompt);
+            if (!dateTime.isBefore(earliest)) {
+                return dateTime;
+            }
+
+            System.out.println(tooEarlyMessage(earliest));
+        }
+    }
+
+    public LocalDateTime readOptionalDateTimeAfter(String prompt, LocalDateTime lowerBound) {
+        while (true) {
+            LocalDateTime dateTime = readOptionalDateTime(prompt);
+            if (dateTime == null || dateTime.isAfter(lowerBound)) {
+                return dateTime;
+            }
+
+            System.out.println(notLaterMessage(lowerBound));
+        }
+    }
+
+    public LocalDate readOptionalDate(String prompt, LocalDate earliest) {
+        while (true) {
+            LocalDate date = readOptionalDate(prompt);
+            if (date == null || !date.isBefore(earliest)) {
+                return date;
+            }
+
+            System.out.println(tooEarlyMessage(earliest));
+        }
+    }
 }
