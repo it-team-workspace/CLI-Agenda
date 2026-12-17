@@ -58,12 +58,12 @@ public class MainMenu {
 
         private void openEvents () {
             EventService eventService = new EventServiceImpl(new EventRepositoryImpl());
-            TaskService taskService = new TaskServiceImpl(new TaskRepositoryImpl());
+            TaskService taskService = new TaskServiceImpl(new TaskRepositoryImpl(), new EventRepositoryImpl());
             new EventMenu(eventService, taskService, scanner).run();
         }
 
         private void openTasks () {
-            TaskService taskService = new TaskServiceImpl(new TaskRepositoryImpl());
+            TaskService taskService = new TaskServiceImpl(new TaskRepositoryImpl(), new EventRepositoryImpl());
             new TaskMenu(taskService, scanner).run();
         }
 
