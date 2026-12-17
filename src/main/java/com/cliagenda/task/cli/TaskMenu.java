@@ -93,7 +93,7 @@ public class TaskMenu {
         if (priorityIndex != -1) {
             priority = Priority.values()[priorityIndex];
         }
-        LocalDate dueDate = reader.readOptionalDate("Due date");
+        LocalDate dueDate = reader.readOptionalDate("Due date", LocalDate.now());
         Integer idEvent = reader.readOptionalInt("Event id (Enter for none)");
 
         TaskDto created = taskService.create(new CreateTaskDto(idEvent, title, description, priority, dueDate));
@@ -119,7 +119,7 @@ public class TaskMenu {
         String description = reader.readOptionalTextOrKeep("Description", current.description());
         int priorityIndex = reader.readOptionOrKeep("Priority", priorityLabels(), current.priority().ordinal());
         Priority priority = Priority.values()[priorityIndex];
-        LocalDate dueDate = reader.readOptionalDateOrKeep("Due date", current.dueDate());
+        LocalDate dueDate = reader.readOptionalDateOrKeep("Due date", current.dueDate(), LocalDate.now());
 
         UpdateTaskDto dto = new UpdateTaskDto(current.id(), idEvent, title, description, priority, dueDate);
 
