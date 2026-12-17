@@ -1,6 +1,10 @@
 package com.cliagenda.task.service;
 
 import com.cliagenda.common.exception.DataAccessException;
+import com.cliagenda.event.model.Event;
+import com.cliagenda.event.model.EventType;
+import com.cliagenda.event.model.Recurrence;
+import com.cliagenda.event.repository.EventRepository;
 import com.cliagenda.task.dto.CreateTaskDto;
 import com.cliagenda.task.dto.TaskDto;
 import com.cliagenda.task.dto.UpdateTaskDto;
@@ -29,7 +33,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-class TaskServiceTest {
+class TaskServiceImplTest {
 
     private static final int EXISTING_ID = 1;
     private static final int NON_EXISTENT_ID = 99;
@@ -38,12 +42,14 @@ class TaskServiceTest {
     private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 12, 1, 10, 0);
 
     private TaskRepository taskRepository;
+    private EventRepository eventRepository;
     private TaskService taskService;
 
     @BeforeEach
     void setUp() {
         taskRepository = mock(TaskRepository.class);
-        taskService = new TaskService(taskRepository);
+        eventRepository = mock(EventRepository.class);
+        taskService = new TaskServiceImpl(taskRepository, eventRepository);
     }
 
     // helpers
@@ -56,6 +62,13 @@ class TaskServiceTest {
     private static Task taskOfEvent(int id, int idEvent, String title) {
         return Task.fromDatabase(id, idEvent, title, null, Priority.LOW,
                 DUE_DATE, null, CREATED_AT, CREATED_AT);
+    }
+
+    private static Event existingEvent(int id) {
+        LocalDateTime startsAt = LocalDateTime.of(2026, 12, 20, 18, 0);
+
+        return Event.createFromDatabase(id, "Birthday party", null, EventType.BIRTHDAY, startsAt, null, null,
+                Recurrence.NONE, null, CREATED_AT, CREATED_AT);
     }
 
     private static Task completedTask(int id) {
@@ -82,12 +95,36 @@ class TaskServiceTest {
 
     @Test
     void create_validDto_savesTaskInRepository() {
-        CreateTaskDto dto = new CreateTaskDto(3, "Book venue", "Call before noon", Priority.HIGH, DUE_DATE);
+        CreateTaskDto dto = new CreateTaskDto(EVENT_ID, "Book venue", "Call before noon", Priority.HIGH, DUE_DATE);
+        when(eventRepository.findById(EVENT_ID)).thenReturn(Optional.of(existingEvent(EVENT_ID)));
         when(taskRepository.save(any(Task.class))).thenReturn(pendingTask(EXISTING_ID, "Book venue"));
 
         taskService.create(dto);
 
+        verify(eventRepository).findById(EVENT_ID);
         verify(taskRepository).save(any(Task.class));
+    }
+
+    @Test
+    void create_withoutEvent_doesNotCheckEvents() {
+        CreateTaskDto dto = new CreateTaskDto(null, "Buy bread", null, Priority.LOW, null);
+        when(taskRepository.save(any(Task.class))).thenReturn(pendingTask(EXISTING_ID, "Buy bread"));
+
+        taskService.create(dto);
+
+        verifyNoInteractions(eventRepository);
+    }
+
+    @Test
+    void create_nonExistentEvent_throwsNoSuchElementException() {
+        CreateTaskDto dto = new CreateTaskDto(NON_EXISTENT_ID, "Book venue", null, Priority.HIGH, DUE_DATE);
+        when(eventRepository.findById(NON_EXISTENT_ID)).thenReturn(Optional.empty());
+
+        NoSuchElementException exception =
+                assertThrows(NoSuchElementException.class, () -> taskService.create(dto));
+        assertEquals("Event " + NON_EXISTENT_ID + " does not exist", exception.getMessage());
+
+        verify(taskRepository, never()).save(any(Task.class));
     }
 
     @Test
@@ -421,7 +458,8 @@ class TaskServiceTest {
     @Test
     void update_existingTask_returnsTaskWithNewData() {
         Task task = pendingTask(EXISTING_ID, "Old title");
-        UpdateTaskDto dto = new UpdateTaskDto(EXISTING_ID, 7, "New title", "New description", Priority.HIGH, DUE_DATE);
+        UpdateTaskDto dto = new UpdateTaskDto(EXISTING_ID, EVENT_ID, "New title", "New description", Priority.HIGH, DUE_DATE);
+        when(eventRepository.findById(EVENT_ID)).thenReturn(Optional.of(existingEvent(EVENT_ID)));
         when(taskRepository.findById(EXISTING_ID)).thenReturn(Optional.of(task));
         when(taskRepository.update(task)).thenReturn(true);
 
@@ -429,6 +467,30 @@ class TaskServiceTest {
 
         verify(taskRepository).update(task);
         assertEquals("New title", result.title());
+    }
+
+    @Test
+    void update_nonExistentEvent_throwsNoSuchElementException() {
+        Task task = pendingTask(EXISTING_ID, "Old title");
+        UpdateTaskDto dto = new UpdateTaskDto(EXISTING_ID, NON_EXISTENT_ID, "New title", null, Priority.LOW, null);
+        when(taskRepository.findById(EXISTING_ID)).thenReturn(Optional.of(task));
+        when(eventRepository.findById(NON_EXISTENT_ID)).thenReturn(Optional.empty());
+
+        NoSuchElementException exception =
+                assertThrows(NoSuchElementException.class, () -> taskService.update(dto));
+        assertEquals("Event " + NON_EXISTENT_ID + " does not exist", exception.getMessage());
+
+        verify(taskRepository, never()).update(any(Task.class));
+    }
+
+    @Test
+    void update_nonExistentTask_doesNotCheckEvents() {
+        UpdateTaskDto dto = new UpdateTaskDto(NON_EXISTENT_ID, EVENT_ID, "New title", null, Priority.LOW, null);
+        when(taskRepository.findById(NON_EXISTENT_ID)).thenReturn(Optional.empty());
+
+        assertThrows(NoSuchElementException.class, () -> taskService.update(dto));
+
+        verifyNoInteractions(eventRepository);
     }
 
     @Test
