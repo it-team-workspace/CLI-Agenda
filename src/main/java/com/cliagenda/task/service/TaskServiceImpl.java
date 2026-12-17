@@ -78,6 +78,7 @@ public class TaskServiceImpl implements TaskService {
         if (from == null || to == null) {
             throw new IllegalArgumentException("Both dates are required");
         }
+        
         if (from.isAfter(to)) {
             throw new IllegalArgumentException("Start date cannot be after end date");
         }
