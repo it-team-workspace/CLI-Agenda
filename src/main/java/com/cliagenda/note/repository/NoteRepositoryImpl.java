@@ -15,19 +15,23 @@ public class NoteRepositoryImpl implements NoteRepository{
 
     private static final String COLUMNS = "id_note, id_task, title, description, tag, is_important, created_at, updated_at";
     private static final String INSERT = "INSERT INTO notes (id_task, title, description, tag, is_important) " +
-            "VALUES (?, ?, ?, ?, ?) RETURNING" + COLUMNS;
+            "VALUES (?, ?, ?, ?, ?) RETURNING " + COLUMNS;
 
     private static final String SELECT_BY_ID = "SELECT " + COLUMNS + " FROM notes WHERE id_note = ?";
     private static final String SELECT_ALL = "SELECT " + COLUMNS + " FROM notes";
     private static final String UPDATE = "UPDATE notes SET id_task = ?, title = ?, description = ?, tag = ?, is_important = ?, updated_at = CURRENT_TIMESTAMP WHERE id_note = ?";
     private static final String DELETE = "DELETE FROM notes WHERE id_note = ?";
-    private static final String FIND_IMPORTANT = "SELECT " + COLUMNS + "FROM notes WHERE is_important = TRUE ORDER BY id_note";
+    private static final String FIND_IMPORTANT = "SELECT " + COLUMNS + " FROM notes WHERE is_important = TRUE ORDER BY id_note";
     private static final String FIND_BY_TAG = "SELECT " + COLUMNS + "FROM notes WHERE LOWER(tag) = LOWER(?) ORDER BY id_note";
-    private static final String FIND_BY_KEYWORD = "SELECT " + COLUMNS + "FROM notes WHERE title ILIKE ? OR description ILIKE ? ORDER BY id_note";
-    private static final String FIND_BY_CREATED_DATE = "SELECT " + COLUMNS + "FROM notes WHERE CAST(created_at AS DATE) = ? ORDER BY id_note";
+    private static final String FIND_BY_KEYWORD = "SELECT " + COLUMNS + " FROM notes WHERE title ILIKE ? OR description ILIKE ? ORDER BY id_note";
+    private static final String FIND_BY_CREATED_DATE = "SELECT " + COLUMNS + " FROM notes WHERE CAST(created_at AS DATE) = ? ORDER BY id_note";
 
 
     private final DatabaseConnection database;
+
+    public NoteRepositoryImpl() {
+        this(DatabaseConnection.getInstance());
+    }
 
     public NoteRepositoryImpl(DatabaseConnection database) {
         this.database = database;
@@ -35,7 +39,6 @@ public class NoteRepositoryImpl implements NoteRepository{
 
     @Override
     public Note save(Note note) {
-
         try (Connection connection = database.getConnection();
              PreparedStatement ps = connection.prepareStatement(INSERT)) {
 

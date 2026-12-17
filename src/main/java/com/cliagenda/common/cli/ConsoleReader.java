@@ -242,7 +242,6 @@ public final class ConsoleReader {
             if (dateTime != null) {
                 return dateTime;
             }
-
             System.out.println("Invalid value, try again.");
         }
     }
@@ -255,16 +254,13 @@ public final class ConsoleReader {
             if (line.isEmpty()) {
                 return current;
             }
-
             if (line.equals(CLEAR_VALUE)) {
                 return null;
             }
-
             LocalDateTime dateTime = parseDateTime(line);
             if (dateTime != null) {
                 return dateTime;
             }
-
             System.out.println("Invalid value, try again.");
         }
     }
@@ -272,12 +268,11 @@ public final class ConsoleReader {
     public boolean confirm(String prompt) {
         while (true) {
             String line = readLine(prompt + " (y/n)").toLowerCase();
-            if (line.equals("y") || line.equals("yes")) {
+            if (line.equals("y")) {
                 return true;
-            } else if (line.equals("n") || line.equals("no")) {
+            } else if (line.equals("n")) {
                 return false;
             }
-
             System.out.println("Please answer y or n.");
         }
     }
@@ -302,7 +297,6 @@ public final class ConsoleReader {
         if (number == null || number < 1 || number > options.length) {
             return -1;
         }
-
         return number - 1;
     }
 
@@ -310,7 +304,6 @@ public final class ConsoleReader {
         if (value == null) {
             return "empty";
         }
-
         return value.toString();
     }
 
