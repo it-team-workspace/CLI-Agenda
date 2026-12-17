@@ -86,13 +86,14 @@ public class EventMenu {
         String title = reader.readText("Title");
         String description = reader.readOptionalText("Description (Enter to skip)");
         EventType eventType = readOptionalEventType();
-        LocalDateTime startsAt = reader.readDateTime("Starts at");
-        LocalDateTime endsAt = reader.readOptionalDateTime("Ends at");
+        LocalDateTime startsAt = reader.readDateTime("Starts at", LocalDateTime.now());
+        LocalDateTime endsAt = reader.readOptionalDateTimeAfter("Ends at", startsAt);
         String location = reader.readOptionalText("Location (Enter to skip)");
         Recurrence recurrence = readOptionalRecurrence();
         LocalDateTime recurrenceUntil = null;
         if (recurrence != Recurrence.NONE) {
-            recurrenceUntil = toDateTime(reader.readOptionalDate("Repeat until (forever if skipped)"));
+            recurrenceUntil = toDateTime(reader.readOptionalDate("Repeat until (forever if skipped)",
+                    startsAt.toLocalDate()));
         }
 
         CreateEventDto dto = new CreateEventDto(title, description, eventType, startsAt, endsAt, location,
@@ -130,15 +131,16 @@ public class EventMenu {
         String description = reader.readOptionalTextOrKeep("Description", current.description());
         int typeIndex = reader.readOptionOrKeep("Type", eventTypeLabels(), current.eventType().ordinal());
         EventType eventType = EventType.values()[typeIndex];
-        LocalDateTime startsAt = reader.readDateTimeOrKeep("Starts at", current.startsAt());
-        LocalDateTime endsAt = reader.readOptionalDateTimeOrKeep("Ends at", current.endsAt());
+        LocalDateTime startsAt = reader.readDateTimeOrKeep("Starts at", current.startsAt(), LocalDateTime.now());
+        LocalDateTime endsAt = reader.readOptionalDateTimeAfterOrKeep("Ends at", current.endsAt(), startsAt);
         String location = reader.readOptionalTextOrKeep("Location", current.location());
         int recurrenceIndex = reader.readOptionOrKeep("Repeats", recurrenceLabels(), current.recurrence().ordinal());
         Recurrence recurrence = Recurrence.values()[recurrenceIndex];
         LocalDateTime recurrenceUntil = null;
         if (recurrence != Recurrence.NONE) {
             LocalDate currentUntil = current.recurrenceUntil() == null ? null : current.recurrenceUntil().toLocalDate();
-            recurrenceUntil = toDateTime(reader.readOptionalDateOrKeep("Repeat until", currentUntil));
+            recurrenceUntil = toDateTime(reader.readOptionalDateOrKeep("Repeat until", currentUntil,
+                    startsAt.toLocalDate()));
         }
 
         UpdateEventDto dto = new UpdateEventDto(current.id(), title, description, eventType, startsAt, endsAt,
