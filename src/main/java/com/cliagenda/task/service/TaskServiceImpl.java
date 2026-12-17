@@ -21,7 +21,6 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     public TaskDto create(CreateTaskDto dto) {
-        // TODO: where an EventRepository exists, check that the event dto.idEvent() exists.
         Task saved = taskRepository.save(TaskMapper.toEntity(dto));
 
         return TaskMapper.toDto(saved);
@@ -75,6 +74,7 @@ public class TaskServiceImpl implements TaskService {
         if (from == null || to == null) {
             throw new IllegalArgumentException("Both dates are required");
         }
+        
         if (from.isAfter(to)) {
             throw new IllegalArgumentException("Start date cannot be after end date");
         }
@@ -92,7 +92,7 @@ public class TaskServiceImpl implements TaskService {
         if (dto.id() == null) {
             throw new IllegalArgumentException("Task id is required to update");
         }
-        // TODO: where an EventRepository exists, check that the event dto.idEvent() exists.
+
         Task task = getTaskOrThrow(dto.id());
         TaskMapper.updateEntity(task, dto);
 
