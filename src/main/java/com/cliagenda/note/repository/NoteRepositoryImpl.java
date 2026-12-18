@@ -22,7 +22,7 @@ public class NoteRepositoryImpl implements NoteRepository{
     private static final String UPDATE = "UPDATE notes SET id_task = ?, title = ?, description = ?, tag = ?, is_important = ?, updated_at = CURRENT_TIMESTAMP WHERE id_note = ?";
     private static final String DELETE = "DELETE FROM notes WHERE id_note = ?";
     private static final String FIND_IMPORTANT = "SELECT " + COLUMNS + " FROM notes WHERE is_important = TRUE ORDER BY id_note";
-    private static final String FIND_BY_TAG = "SELECT " + COLUMNS + "FROM notes WHERE LOWER(tag) = LOWER(?) ORDER BY id_note";
+    private static final String FIND_BY_TAG = "SELECT " + COLUMNS + " FROM notes WHERE LOWER(tag) = LOWER(?) ORDER BY id_note";
     private static final String FIND_BY_KEYWORD = "SELECT " + COLUMNS + " FROM notes WHERE title ILIKE ? OR description ILIKE ? ORDER BY id_note";
     private static final String FIND_BY_CREATED_DATE = "SELECT " + COLUMNS + " FROM notes WHERE CAST(created_at AS DATE) = ? ORDER BY id_note";
 
